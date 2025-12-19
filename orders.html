@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نوفا | طلباتي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Cairo', sans-serif; background-color: #1B1F23; color: #f4f4f4; min-height: 100vh; display: flex; flex-direction: column; }
+        a { text-decoration: none; color: inherit; }
+        
+        .header { display: flex; align-items: center; justify-content: space-between; background-color: #1B1F23; padding: 15px 25px; border-bottom: 2px solid #FF6600; position: sticky; top:0; z-index: 1000; }
+        .logo { position: relative; font-size: 2.2rem; font-weight: 900; color: #FF6600; background-color: #fff; border: 3px solid #000; border-radius: 8px; padding: 2px 15px; box-shadow: 0 0 0 2px #fff; line-height:1; }
+        .logo-sub { position: absolute; font-size: 0.7rem; font-weight: 700; color: #FF6600; bottom:2px; left:4px; }
+
+        /* Order Card */
+        .order-card { 
+            background-color: #24292f; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            margin-bottom: 20px; 
+            border: 1px solid #4A5568; 
+            transition: 0.2s;
+        }
+        .order-card:hover { border-color: #FF6600; box-shadow: 0 4px 15px rgba(255, 102, 0, 0.1); }
+        
+        .order-header { 
+            background-color: #2D3748; padding: 15px 20px; 
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            border-bottom: 1px solid #4A5568;
+        }
+        .order-body { padding: 20px; }
+        
+        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+        .status-processing { background-color: #F59E0B20; color: #F59E0B; border: 1px solid #F59E0B; }
+        .status-shipped { background-color: #3B82F620; color: #3B82F6; border: 1px solid #3B82F6; }
+        .status-delivered { background-color: #10B98120; color: #10B981; border: 1px solid #10B981; }
+        .status-cancelled { background-color: #EF444420; color: #EF4444; border: 1px solid #EF4444; }
+
+        .item-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #4A5568; font-size: 0.9rem; }
+        .item-row:last-child { border-bottom: none; }
+
+        /* Sidebar Styles (Repeated for consistency) */
+        .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-radius: 8px; color: #9CA3AF; transition: 0.2s; margin-bottom: 5px; }
+        .sidebar-link:hover, .sidebar-link.active { background-color: #FF660020; color: #FF6600; font-weight: bold; }
+        .info-card { background-color: #24292f; border-radius: 16px; padding: 25px; border: 1px solid #ffffff10; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo">نوفا<span class="logo-sub">مصر</span></a>
+        <div class="flex gap-4">
+            <a href="index.html" class="text-gray-400 hover:text-white flex items-center gap-2"><i class="fa-solid fa-store"></i> المتجر</a>
+            <a href="cart.html" class="text-gray-400 hover:text-white flex items-center gap-2"><i class="fa-solid fa-cart-shopping"></i> السلة</a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-10 w-full flex-grow">
+        <h1 class="text-3xl font-bold mb-8 text-white border-b border-gray-700 pb-4">سجل الطلبات</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            
+            <aside class="lg:col-span-1">
+                <div class="info-card">
+                    <nav>
+                        <a href="account.html" class="sidebar-link"><i class="fa-solid fa-user-gear"></i> الملف الشخصي</a>
+                        <a href="orders.html" class="sidebar-link active"><i class="fa-solid fa-box-open"></i> طلباتي</a>
+                        <button onclick="auth.signOut().then(()=>window.location.href='index.html')" class="sidebar-link w-full text-right text-red-400 hover:text-red-500 mt-4"><i class="fa-solid fa-right-from-bracket"></i> تسجيل خروج</button>
+                    </nav>
+                </div>
+            </aside>
+
+            <div class="lg:col-span-3">
+                <div id="orders-container" class="space-y-6">
+                    <div class="text-center py-20">
+                        <i class="fa-solid fa-spinner fa-spin text-4xl text-orange-500"></i>
+                        <p class="mt-4 text-gray-400">جاري البحث عن طلباتك...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-black text-gray-500 py-6 border-t-2 border-orange-600/50 mt-auto text-center text-sm">
+        <p>&copy; 2025 Nova.eg - جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        const formatter = new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 2 });
+
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                await loadUserOrders(user.uid);
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+
+        async function loadUserOrders(uid) {
+            const container = document.getElementById('orders-container');
+            
+            try {
+                // جلب الطلبات الخاصة بالمستخدم فقط (حسب customer_uid)
+                // المسار: artifacts -> novaegy -> public -> data -> orders
+                const ordersRef = db.collection('artifacts').doc('novaegy')
+                                    .collection('public').doc('data')
+                                    .collection('orders');
+                
+                const snapshot = await ordersRef.where('customer_uid', '==', uid)
+                                                .orderBy('createdAt', 'desc')
+                                                .get();
+
+                if (snapshot.empty) {
+                    container.innerHTML = `
+                        <div class="text-center py-10 bg-[#24292f] rounded-xl border border-gray-700">
+                            <i class="fa-solid fa-box-open text-6xl text-gray-600 mb-4"></i>
+                            <h3 class="text-xl font-bold text-white">ليس لديك طلبات سابقة</h3>
+                            <p class="text-gray-400 mb-6">لم تقم بأي عملية شراء حتى الآن.</p>
+                            <a href="index.html" class="btn-nova bg-orange-500 text-white px-6 py-2 rounded-lg">تسوق الآن</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = '';
+                
+                snapshot.forEach(doc => {
+                    const order = doc.data();
+                    const date = order.createdAt ? new Date(order.createdAt.toDate()).toLocaleDateString('ar-EG') : '---';
+                    const seqId = order.seqId || doc.id.substring(0,8);
+                    
+                    // تحديد لون الحالة
+                    let statusClass = 'status-processing';
+                    let statusText = 'قيد المراجعة';
+                    
+                    if (order.status === 'Shipped') { statusClass = 'status-shipped'; statusText = 'تم الشحن'; }
+                    else if (order.status === 'Delivered') { statusClass = 'status-delivered'; statusText = 'تم التوصيل'; }
+                    else if (order.status === 'Cancelled') { statusClass = 'status-cancelled'; statusText = 'ملغي'; }
+
+                    let itemsHtml = '';
+                    if (order.items && order.items.length > 0) {
+                        order.items.forEach(item => {
+                            itemsHtml += `
+                                <div class="item-row">
+                                    <span class="text-white">${item.productName} <span class="text-gray-500 text-xs">x${item.quantity}</span></span>
+                                    <span class="text-orange-400">${formatter.format(item.unitPrice * item.quantity)}</span>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    const html = `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <span class="text-gray-400 text-xs block">رقم الطلب</span>
+                                    <span class="font-mono font-bold text-lg text-white">#${seqId}</span>
+                                </div>
+                                <div class="text-center">
+                                    <span class="text-gray-400 text-xs block">التاريخ</span>
+                                    <span class="text-white font-semibold">${date}</span>
+                                </div>
+                                <div class="text-left">
+                                    <span class="text-gray-400 text-xs block">الإجمالي</span>
+                                    <span class="text-orange-500 font-bold text-lg">${formatter.format(order.total)} ج.م</span>
+                                </div>
+                                <div>
+                                    <span class="${statusClass} status-badge">${statusText}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="order-body">
+                                <h4 class="text-sm font-bold text-gray-400 mb-3 border-b border-gray-700 pb-1">تفاصيل المنتجات:</h4>
+                                <div class="space-y-1 mb-4">
+                                    ${itemsHtml}
+                                </div>
+                                
+                                <div class="flex justify-between items-center text-xs text-gray-500 border-t border-gray-700 pt-3">
+                                    <span>طريقة الدفع: ${order.paymentMethod === 'COD' ? 'دفع عند الاستلام' : order.paymentMethod}</span>
+                                    <span>${order.paymentStatus === 'Paid' ? '<i class="fa-solid fa-check text-green-500"></i> مدفوع' : '<i class="fa-solid fa-clock text-yellow-500"></i> غير مدفوع'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += html;
+                });
+
+            } catch (e) {
+                console.error(e);
+                container.innerHTML = '<p class="text-red-400 text-center">حدث خطأ أثناء تحميل الطلبات.</p>';
+            }
+        }
+    </script>
+</body>
+</html>

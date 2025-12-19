@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إتمام طلب Nova الفاخر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* الأنماط الأساسية: Dark Theme */
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; font-family: 'Cairo', sans-serif; 
+            background-color: #1B1F23; color: #f4f4f4; 
+            min-height: 100vh; display: flex; flex-direction: column; 
+        }
+        a { text-decoration: none; color: inherit; }
+        
+        /* Buttons */
+        .btn-nova-primary { 
+            background-color: #FF6600; color: #1B1F23; padding: 14px 25px; 
+            border-radius: 12px; font-weight: 800; transition: all 0.3s ease; 
+            box-shadow: 0 4px 10px rgba(255, 102, 0, 0.3);
+        }
+        .btn-nova-primary:hover { background-color: #e65c00; box-shadow: 0 6px 15px rgba(255, 102, 0, 0.4); transform: translateY(-1px); }
+        .btn-nova-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Inputs */
+        .input-dark-elegant { 
+            background-color: #2D3748; color: white; border: 1px solid #4A5568; 
+            padding: 12px; border-radius: 8px; transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-dark-elegant:focus { border-color: #FF6600; box-shadow: 0 0 0 1px #FF6600; outline: none; }
+        
+        /* Steps */
+        .checkout-step {
+            background-color: #24292f; border: 1px solid #FF660020; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .step-header { padding: 20px 24px; cursor: pointer; background-color: #2D3748; display: flex; justify-content: space-between; align-items: center; }
+        .step-header.active { background-color: #FF66001A; border-bottom: 1px solid #FF6600; }
+        .step-content { transition: max-height 0.3s ease-in-out, opacity 0.3s; max-height: 0; opacity: 0; overflow: hidden; }
+        .step-content.open { max-height: 1000px; opacity: 1; }
+        .step-number { font-size: 1.5rem; font-weight: 900; color: #FF6600; width: 35px; }
+        .step-title-text { font-size: 1.25rem; font-weight: 700; flex-grow: 1; }
+        
+        /* Sidebar & Radios */
+        .summary-sidebar { background-color: #24292f; border: 1px solid #FF660020; padding: 25px; position: sticky; top: 20px; height: fit-content; border-radius: 16px; }
+        .radio-box input[type="radio"] { opacity: 0; width: 0; height: 0; position: absolute; }
+        .radio-box label { display: block; border: 2px solid #4A5568; padding: 15px; border-radius: 10px; cursor: pointer; background-color: #2D3748; transition: all 0.2s; }
+        .radio-box input[type="radio"]:checked + label { border-color: #FF6600; background-color: #FF66001A; }
+        .address-item-container input[type="radio"] { opacity: 0; position: absolute; }
+        .address-item-container label { display: flex; align-items: flex-start; border: 1px solid #333; padding: 15px; border-radius: 8px; background-color: #2D3748; cursor: pointer; position: relative; }
+        .address-item-container input[type="radio"]:checked + label { border-color: #FF6600; background-color: #FF66001A; }
+        .radio-dot { width: 18px; height: 18px; min-width: 18px; border: 2px solid #aaa; border-radius: 50%; margin-left: 15px; display: inline-block; position: relative; top: 2px; }
+        .address-item-container input[type="radio"]:checked + label .radio-dot { border-color: #FF6600; }
+        .address-item-container input[type="radio"]:checked + label .radio-dot::after { content: ''; position: absolute; top: 3px; left: 3px; width: 8px; height: 8px; background-color: #FF6600; border-radius: 50%; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1B1F23; }
+        ::-webkit-scrollbar-thumb { background: #4A5568; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF6600; }
+    </style>
+</head>
+
+<body>
+    
+    <header class="bg-black border-b border-orange-600 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-3xl font-black text-orange-600">نــوڤا</a>
+            <h2 class="text-2xl font-bold text-white hidden sm:block">إتمام طلب الشراء</h2>
+            <a href="cart.html" class="text-gray-400 hover:text-orange-500 text-base transition">
+                <i class="fa-solid fa-arrow-right-long mr-2"></i> العودة للعربة
+            </a>
+        </div>
+    </header>
+
+    <div id="loading-state" class="flex-grow flex items-center justify-center p-10 min-h-[50vh]">
+        <div class="text-center">
+            <i class="fa-solid fa-spinner fa-spin text-5xl text-orange-500"></i>
+            <p class="mt-4 text-xl" id="loading-message">جاري التحقق من بيانات المستخدم...</p>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid lg:grid-cols-3 gap-8 hidden" id="checkout-main-content">
+        
+        <section class="lg:col-span-2 space-y-6">
+            <h1 class="text-3xl font-extrabold text-orange-400 mb-6">الخطوات النهائية لطلبك</h1>
+
+            <div class="checkout-step" id="step-1">
+                <div class="step-header active" onclick="toggleStep(1)">
+                    <span class="step-number">1</span>
+                    <span class="step-title-text text-white">تأكيد عنوان الشحن</span>
+                    <button class="text-orange-400 hover:text-orange-500 text-sm font-normal" onclick="event.stopPropagation(); showAddressModal()">تغيير العنوان والملاحظات</button>
+                    <i id="icon-1" class="fa-solid fa-chevron-up text-orange-600 transition ml-4"></i>
+                </div>
+                <div class="step-content open" id="content-1">
+                    <div id="shipping-address-summary" class="p-4 border border-orange-500/50 rounded-lg bg-zinc-700 space-y-1 mx-6 mt-4">
+                        <p class="text-xl font-bold text-white" id="summary-name">جارٍ التحميل...</p>
+                        <p class="text-gray-300" id="summary-address">جارٍ تحميل العنوان الأساسي.</p>
+                        <p class="text-sm text-gray-500" id="summary-phone">---</p>
+                        <div class="p-2 bg-zinc-600/50 rounded mt-3">
+                           <p class="text-sm text-yellow-400" id="summary-note">لا توجد ملاحظات توصيل.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end p-6 border-t border-zinc-700 mt-5">
+                        <button type="button" onclick="validateStep(1)" class="btn-nova-primary text-base py-2 px-6" id="step1-continue-btn">
+                            تأكيد العنوان والمتابعة <i class="fa-solid fa-arrow-left-long mr-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkout-step" id="step-2">
+                <div class="step-header" onclick="toggleStep(2)">
+                    <span class="step-number">2</span>
+                    <span class="step-title-text text-gray-400">اختر طريقة الدفع</span>
+                    <i id="icon-2" class="fa-solid fa-chevron-down text-gray-400 transition ml-4"></i>
+                </div>
+                <div class="step-content" id="content-2">
+                    <div class="p-6">
+                        <div id="payment-options-container" class="space-y-4 radio-box">
+                            </div>
+                        
+                        <div class="p-4 mt-6 bg-zinc-700 border border-orange-500/50 rounded-lg text-sm hidden" id="payment-details-box">
+                            <p class="font-bold mb-1 text-orange-400" id="details-title"></p>
+                            <p class="text-gray-300 font-mono text-xs break-all" id="details-value"></p>
+                        </div>
+                    </div>
+                    </div>
+            </div>
+        </section>
+
+        <aside class="lg:col-span-1">
+            <div class="summary-sidebar space-y-5">
+                <h2 class="text-2xl font-extrabold text-orange-400 border-b border-orange-500/50 pb-3">ملخص طلبك</h2>
+                
+                <div class="space-y-3 text-base text-gray-300">
+                    <div class="flex justify-between">
+                        <span>الإجمالي الفرعي (<span id="item-count-display">0</span> منتج):</span>
+                        <span id="checkout-subtotal-display" class="font-semibold text-white">0.00 ج.م</span>
+                    </div>
+                    <div class="flex justify-between text-green-400" id="checkout-discount-line" style="display: none;">
+                        <span>خصم الكوبون:</span>
+                        <span id="checkout-discount" class="font-bold">- 0.00 ج.م</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>تكلفة الشحن (<span id="gov-shipping-display">---</span>):</span>
+                        <span id="checkout-shipping" class="font-bold text-orange-400">0.00 ج.م</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>رسوم إضافية (الدفع):</span>
+                        <span id="checkout-fee" class="font-bold text-gray-500">0.00 ج.م</span>
+                    </div>
+                </div>
+
+                <hr class="border-zinc-700">
+
+                <div class="flex justify-between text-2xl font-extrabold">
+                    <span class="text-white">الإجمالي الكلي:</span>
+                    <span id="checkout-final-total" class="text-red-500">0.00 ج.م</span>
+                </div>
+
+                <button type="button" onclick="handleFinalizeOrder()" class="btn-nova-primary w-full text-center mt-3 disabled:opacity-50 disabled:cursor-not-allowed" id="finalize-order-btn" disabled>
+                    <i class="fa-solid fa-lock ml-2"></i> تأكيد الطلب والدفع (<span id="checkout-final-total-btn">0.00 ج.م</span>)
+                </button>
+                
+                <div class="text-center text-xs text-gray-500 mt-4">
+                    <i class="fa-solid fa-shield-halved ml-1"></i> جميع بياناتك مؤمنة ومشفرة.
+                </div>
+
+                <div class="pt-5 border-t border-zinc-700">
+                    <label for="coupon-code-checkout" class="block text-sm mb-2 font-medium">كود الكوبون:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="coupon-code-checkout" placeholder="أدخل الكود" class="input-dark-elegant w-full text-sm uppercase">
+                        <button type="button" onclick="applyCouponCheckout()" class="btn-nova-primary text-sm px-4 py-2 flex-shrink-0">تطبيق</button>
+                    </div>
+                    <p id="coupon-message-checkout" class="text-xs mt-2 font-semibold text-gray-500">أدخل كوبون إذا كان متوفراً.</p>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <div id="address-modal" class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center z-50 p-4">
+        <div class="bg-zinc-800 p-6 rounded-lg w-full max-w-lg border border-orange-500/50 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-2xl font-bold mb-4 border-b border-zinc-700 pb-2 text-white" id="modal-title-text">حدد عنوان توصيل</h3>
+            
+            <div id="address-selection-view">
+                <h4 class="text-xl font-semibold mb-4 text-gray-300">عناوين التوصيل (<span id="address-count">0</span>)</h4>
+                <div id="address-list-container" class="space-y-4 max-h-60 overflow-y-auto pr-2"></div>
+                <div class="mt-6 flex flex-col sm:flex-row justify-between gap-3">
+                    <button type="button" class="text-orange-400 hover:text-orange-500 font-semibold" onclick="renderAddressForm(true)">
+                         <i class="fa-solid fa-plus mr-2"></i> إضافة عنوان توصيل جديد
+                    </button>
+                    <button type="button" onclick="hideAddressModal(true)" class="btn-nova-primary p-3">
+                         استخدام العنوان المختار
+                    </button>
+                </div>
+            </div>
+
+            <form id="address-edit-form" class="space-y-4 hidden">
+                <input type="hidden" id="edit-address-id">
+                <p class="text-sm text-gray-400 mb-4">املأ الحقول لإضافة/تعديل العنوان:</p>
+                
+                 <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="modal-full-name" class="block mb-1 text-sm font-medium">الاسم الكامل <span class="text-red-500">*</span></label>
+                        <input type="text" id="modal-full-name" class="input-dark-elegant w-full" required>
+                    </div>
+                    <div>
+                        <label for="modal-phone" class="block mb-1 text-sm font-medium">رقم الهاتف <span class="text-red-500">*</span></label>
+                        <input type="tel" id="modal-phone" class="input-dark-elegant w-full" required>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="modal-governorate" class="block mb-1 text-sm font-medium">المحافظة <span class="text-red-500">*</span></label>
+                        <select id="modal-governorate" class="input-dark-elegant w-full" onchange="renderModalCitiesSelect()" required></select>
+                    </div>
+                    <div>
+                        <label for="modal-city" class="block mb-1 text-sm font-medium">المدينة / المنطقة <span class="text-red-500">*</span></label>
+                        <select id="modal-city" class="input-dark-elegant w-full" onchange="toggleOtherCityInput('modal-city', 'modal-other-city-field')" required>
+                            <option value="">-- اختر المنطقة --</option>
+                        </select>
+                        <div id="modal-other-city-field" class="mt-2 hidden">
+                            <input type="text" id="modal-other-city-input" placeholder="اكتب اسم الحي بالتفصيل" class="input-dark-elegant w-full" disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="modal-address" class="block mb-1 text-sm font-medium">العنوان التفصيلي <span class="text-red-500">*</span></label>
+                    <textarea id="modal-address" class="input-dark-elegant w-full" rows="2" required></textarea>
+                </div>
+
+                <div>
+                    <label for="modal-note" class="block mb-1 text-sm font-medium">ملاحظات التوصيل (اختياري)</label>
+                    <textarea id="modal-note" class="input-dark-elegant w-full" rows="2" placeholder="مثال: التوصيل بعد الساعة ٦ مساءً، أو اسم البواب."></textarea>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="showAddressSelection(false)" class="bg-gray-600 hover:bg-gray-700 text-white p-3 rounded-lg font-semibold">
+                        <i class="fa-solid fa-arrow-right mr-2"></i> العودة للقائمة
+                    </button>
+                    <button type="submit" class="btn-nova-primary p-3" id="modal-submit-btn">حفظ العنوان</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="success-toast" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 hidden opacity-0 transition-opacity duration-300 backdrop-blur-sm">
+        <div class="bg-zinc-800 border border-green-500/50 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl transform scale-90 transition-transform duration-300" id="success-toast-content">
+            
+            <div class="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-green-500/30">
+                <i class="fa-solid fa-check text-4xl text-green-500 drop-shadow-[0_0_10px_rgba(34,197,94,0.8)]"></i>
+            </div>
+
+            <h3 class="text-2xl font-black text-white mb-2" id="toast-title">تم استلام طلبك بنجاح!</h3>
+            <p class="text-gray-400 mb-6 text-sm" id="toast-message">شكراً لثقتك بنا، سيتم تجهيز طلبك فوراً.</p>
+            
+            <div class="bg-zinc-900/50 rounded-xl p-4 mb-6 text-sm border border-zinc-700">
+                <div class="flex justify-between mb-3 border-b border-zinc-700 pb-2">
+                    <span class="text-gray-400">رقم الطلب:</span>
+                    <span class="text-orange-400 font-mono font-bold tracking-wider" id="toast-order-id">---</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-400">إجمالي الدفع:</span>
+                    <span class="text-white font-extrabold text-lg" id="toast-order-total">---</span>
+                </div>
+            </div>
+
+            <button onclick="finishOrderAndRedirect()" class="btn-nova-primary w-full py-3 rounded-xl text-lg shadow-[0_0_20px_rgba(255,102,0,0.2)] hover:shadow-[0_0_30px_rgba(255,102,0,0.4)]">
+                حسناً، العودة للرئيسية <i class="fa-solid fa-house ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <footer class="bg-black text-gray-500 py-6 border-t-2 border-orange-600/50 mt-auto">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>&copy; 2025 Nova.eg - جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        // === GLOBAL/CONSTANTS SETUP ===
+        
+        const GOVERNORATES_AND_CITIES = {
+            'القاهرة': { rate: 50, days: 3, cities: ['القاهرة الجديدة', 'مدينة نصر', 'المعادي', 'مصر الجديدة', 'الزمالك', 'شبرا', 'وسط البلد', 'حلوان', 'عين شمس', 'المرج', 'الخصوص', 'مدينتي', 'الرحاب', 'الشروق', 'بدر', '15 مايو'] },
+            'الجيزة': { rate: 60, days: 3, cities: ['6 أكتوبر', 'الشيخ زايد', 'المهندسين', 'الهرم', 'فيصل', 'الدقي', 'العجوزة', 'إمبابة', 'بولاق الدكرور', 'أوسيم', 'الحوامدية', 'منشأة القناطر', 'الصف', 'أطفيح', 'البدرشين'] },
+            'الاسكندرية': { rate: 75, days: 4, cities: ['سيدي جابر', 'الرمل', 'المنتزه', 'سموحة', 'العجمي', 'العطارين', 'المنشية', 'برج العرب', 'كفر عبده', 'لوران', 'باكوس', 'أبو قير', 'العامرية', 'الدخيلة'] },
+            'القليوبية': { rate: 75, days: 4, cities: ['بنها', 'شبرا الخيمة', 'قليوب', 'طوخ', 'كفر شكر', 'قها', 'الخانكة', 'العبور', 'شبين القناطر', 'الخصوص'] },
+            'المنوفية': { rate: 75, days: 4, cities: ['شبين الكوم', 'مدينة السادات', 'منوف', 'أشمون', 'سرس الليان', 'الباجور', 'قويسنا', 'تلا', 'بركة السبع'] },
+            'الشرقية': { rate: 75, days: 4, cities: ['الزقازيق', 'بلبيس', 'العاشر من رمضان', 'فاقوس', 'ههيا', 'أبو كبير', 'مشتول السوق', 'ديرب نجم', 'منيا القمح', 'الإبراهيمية'] },
+            'الغربية': { rate: 75, days: 4, cities: ['طنطا', 'المحلة الكبرى', 'كفر الزيات', 'زفتى', 'سمنود', 'السنطة', 'قطور', 'بسيون'] },
+            'كفر الشيخ': { rate: 75, days: 4, cities: ['كفر الشيخ', 'دسوق', 'بلطيم', 'مطوبس', 'فوه', 'بيلا', 'الحامول', 'قلين', 'الرياض'] },
+            'البحيرة': { rate: 75, days: 4, cities: ['دمنهور', 'كفر الدوار', 'رشيد', 'إيتاي البارود', 'أبو حمص', 'الدلنجات', 'حوش عيسى', 'المحمودية', 'أبو المطامير', 'كوم حمادة', 'النوبارية', 'وادي النطرون'] },
+            'دمياط': { rate: 75, days: 4, cities: ['دمياط', 'دمياط الجديدة', 'رأس البر', 'فارسكور', 'كفر سعد', 'الزرقا', 'السرو', 'ميت أبو غالب'] },
+            'الدقهلية': { rate: 75, days: 4, cities: ['المنصورة', 'ميت غمر', 'طلخا', 'شربين', 'دكرنس', 'السنبلاوين', 'المنزلة', 'بلقاس', 'أجا', 'المطرية', 'جمصة'] },
+            'الإسماعيلية': { rate: 75, days: 4, cities: ['الإسماعيلية', 'فايد', 'التل الكبير', 'أبو صوير', 'القنطرة غرب', 'القنطرة شرق'] },
+            'بورسعيد': { rate: 75, days: 4, cities: ['بورفؤاد', 'الشرق', 'الزهور', 'العرب', 'المناخ', 'حي الضواحي'] },
+            'السويس': { rate: 60, days: 3, cities: ['السويس', 'عتاقة', 'فيصل', 'الجناين', 'الأربعين'] },
+            'الفيوم': { rate: 100, days: 5, cities: ['الفيوم', 'سنورس', 'طامية', 'إطسا', 'يوسف الصديق', 'إبشواي'] },
+            'بني سويف': { rate: 100, days: 5, cities: ['بني سويف', 'الواسطى', 'ببا', 'الفشن', 'سمسطا', 'إهناسيا', 'ناصر'] },
+            'المنيا': { rate: 100, days: 5, cities: ['المنيا', 'ملوي', 'سمالوط', 'أبو قرقاص', 'مغاغة', 'بني مزار', 'مطاي', 'دير مواس', 'العدوة'] },
+            'أسيوط': { rate: 100, days: 5, cities: ['أسيوط', 'منفلوط', 'أبنوب', 'ديروط', 'القوصية', 'ساحل سليم', 'البداري', 'أبو تيج', 'صدفا', 'الغنايم'] },
+            'سوهاج': { rate: 100, days: 5, cities: ['سوهاج', 'أخميم', 'جرجا', 'طما', 'دار السلام', 'البلينا', 'المراغة', 'جهينة', 'ساقلتة', 'المنشأة'] },
+            'قنا': { rate: 100, days: 7, cities: ['قنا', 'نجع حمادي', 'قوص', 'دشنا', 'فرشوط', 'الوقف', 'نقادة', 'أبو تشت', 'قفط'] },
+            'الأقصر': { rate: 100, days: 7, cities: ['الأقصر', 'الكرنك', 'أرمنت', 'إسنا', 'القرنة', 'الطود', 'البياضية'] },
+            'أسوان': { rate: 100, days: 7, cities: ['أسوان', 'كوم أمبو', 'إدفو', 'أبو سمبل', 'دراو', 'نصر النوبة', 'كلابشة'] },
+            'البحر الأحمر': { rate: 120, days: 7, cities: ['الغردقة', 'سفاجا', 'مرسى علم', 'القصير', 'رأس غارب', 'حلايب وشلاتين'] },
+            'الوادي الجديد': { rate: 150, days: 7, cities: ['الخارجة', 'الداخلة', 'الفرافرة', 'باريس', 'بلاط', 'شرق العوينات'] },
+            'مطروح': { rate: 120, days: 7, cities: ['مرسى مطروح', 'واحة سيوة', 'العلمين', 'الضبعة', 'السلوم', 'براني'] },
+            'شمال سيناء': { rate: 120, days: 7, cities: ['العريش', 'الشيخ زويد', 'رفح', 'بئر العبد', 'الحسنة', 'نخل'] },
+            'جنوب سيناء': { rate: 120, days: 7, cities: ['شرم الشيخ', 'دهب', 'نويبع', 'طابا', 'سانت كاتريين', 'رأس سدر', 'الطور'] }
+        };
+        const GOVERNORATES = Object.keys(GOVERNORATES_AND_CITIES);
+        
+        const PAYMENT_SETTINGS = { 
+            'COD': { 
+                title: 'الدفع عند الاستلام', 
+                value: 'سيتم تحصيل المبلغ نقدًا عند التوصيل.', 
+                fee: 15.00 
+            }, 
+            'Paymob': { 
+                title: 'بطاقة بنكية / محفظة (Paymob)', 
+                value: 'دفع آمن وسريع عبر بطاقات الائتمان أو المحافظ الإلكترونية.', 
+                fee: 0.00 
+            }
+        };
+        // Global State Variables
+        let db;
+        let USER_UID = null;
+        let currentStep = 1;
+        let currentAddress = null; 
+        let userAddresses = []; 
+        let activeCoupon = '';
+        let currentCart = loadCart();
+// تحميل السلة من LocalStorage بدل MOCK_CART
+function loadCart() {
+    try {
+        const cart = localStorage.getItem("nova_cart");
+        return cart ? JSON.parse(cart) : [];
+    } catch (e) {
+        console.error("Error parsing cart:", e);
+        return [];
+    }
+}
+
+
+        const formatter = new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 2 });
+        const UNAUTHORIZED_REDIRECT = 'login.html'; 
+        // -------------------------------------------------------------
+        // CORE CHECKOUT FUNCTIONS
+        // -------------------------------------------------------------
+
+        function showMessage(message, type = 'error', targetId = 'coupon-message-checkout') {
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            el.textContent = message;
+            el.style.color = type === 'success' ? '#10B981' : (type === 'error' ? '#F87171' : '#6B7280');
+        }
+
+        function getShippingRateAndDays(governorate) {
+            return GOVERNORATES_AND_CITIES[governorate] || GOVERNORATES_AND_CITIES['القاهرة'];
+        }
+        
+        function getCartTotals(couponCode) {
+            let subTotal = currentCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const selectedGov = currentAddress ? currentAddress.governorate : 'القاهرة'; 
+            
+            let discountAmount = 0;
+            
+            if (window.activeCoupon && window.activeCoupon.code === couponCode) {
+                 const coupon = window.activeCoupon;
+                 discountAmount = coupon.type === 'percentage' ? subTotal * (coupon.discount / 100) : coupon.discount;
+                 discountAmount = Math.min(discountAmount, subTotal);
+            }
+            
+            const subTotalAfterDiscount = subTotal - discountAmount;
+            
+            const govRate = getShippingRateAndDays(selectedGov).rate;
+            const shippingCost = govRate;
+            
+            const currentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'COD';
+            const paymentFee = PAYMENT_SETTINGS[currentMethod]?.fee || 0;
+            
+            const finalTotal = subTotalAfterDiscount + shippingCost + paymentFee;
+
+            return { subTotal, discountAmount, shippingCost, paymentFee, finalTotal };
+        }
+        
+        // --- NEW: Sequential ID Generator (Admin Logic) ---
+        async function getNextSequentialId(counterKey, prefix) {
+            const leadingZeros = 4; 
+            const COUNTERS_REF = db.collection('settings').doc('counters'); 
+            try {
+                const newId = await db.runTransaction(async (transaction) => {
+                    const counterDoc = await transaction.get(COUNTERS_REF);
+                    
+                    if (!counterDoc.exists) {
+                         transaction.set(COUNTERS_REF, { [counterKey]: 1 });
+                         return prefix + String(1).padStart(leadingZeros, "0");
+                    }
+
+                    const currentCount = counterDoc.data()?.[counterKey] || 0;
+                    const newCount = currentCount + 1;
+
+                    transaction.set(
+                        COUNTERS_REF,
+                        { [counterKey]: newCount },
+                        { merge: true }
+                    );
+
+                    const paddedCount = String(newCount).padStart(leadingZeros, "0");
+                    return prefix + paddedCount;
+                });
+                return newId;
+            } catch (e) {
+                console.error("Transaction failed to get sequential ID:", e);
+                throw new Error("Failed to generate sequential ID.");
+            }
+        }
+
+        async function applyCouponCheckout() {
+            const codeInput = document.getElementById("coupon-code-checkout");
+            const messageEl = document.getElementById("coupon-message-checkout");
+            const applyBtn = document.querySelector("button[onclick='applyCouponCheckout()']");
+            
+            const code = codeInput.value.trim().toUpperCase();
+
+            if (!code) {
+                messageEl.textContent = "❌ يرجى إدخال الكود.";
+                messageEl.style.color = "red";
+                return;
+            }
+
+            messageEl.textContent = "⏳ جاري التحقق من الكوبون...";
+            messageEl.style.color = "blue";
+            if(applyBtn) applyBtn.disabled = true;
+
+            try {
+                const couponsRef = db.collection('artifacts').doc('novaegy')
+                                     .collection('public').doc('data')
+                                     .collection('coupons');
+
+                const snapshot = await couponsRef.where('code', '==', code).get();
+
+                if (snapshot.empty) {
+                    throw new Error("الكود غير صحيح أو غير موجود.");
+                }
+
+                const couponData = snapshot.docs[0].data();
+
+                if (couponData.expiryDate) {
+                    const today = new Date();
+                    const expDate = new Date(couponData.expiryDate);
+                    today.setHours(0,0,0,0);
+                    if (today > expDate) {
+                        throw new Error("عذراً، انتهت صلاحية هذا الكوبون.");
+                    }
+                }
+
+                messageEl.textContent = `✅ تم تطبيق الكوبون: ${code}`;
+                messageEl.style.color = "green";
+
+                window.activeCoupon = {
+                    code: code,
+                    discount: couponData.discount,
+                    type: couponData.type || 'percentage'
+                };
+                activeCoupon = code; 
+
+                updateAllTotals();
+
+            } catch (error) {
+                console.error("Coupon Error:", error);
+                messageEl.textContent = `❌ ${error.message}`;
+                messageEl.style.color = "red";
+                
+                window.activeCoupon = null;
+                activeCoupon = '';
+                updateAllTotals();
+                
+            } finally {
+                if(applyBtn) applyBtn.disabled = false;
+            }
+        }
+
+        function updateAllTotals() {
+            if (!currentAddress) return; 
+            
+            const totals = getCartTotals(activeCoupon);
+            
+            document.getElementById('item-count-display').textContent = currentCart.length;
+            document.getElementById('checkout-subtotal-display').textContent = formatter.format(totals.subTotal) + ' ج.م';
+            document.getElementById('checkout-shipping').textContent = formatter.format(totals.shippingCost) + ' ج.م';
+            document.getElementById('checkout-fee').textContent = formatter.format(totals.paymentFee) + ' ج.م';
+            document.getElementById('checkout-final-total').textContent = formatter.format(totals.finalTotal) + ' ج.م';
+            document.getElementById('checkout-final-total-btn').textContent = formatter.format(totals.finalTotal) + ' ج.م';
+            document.getElementById('gov-shipping-display').textContent = currentAddress.governorate || '---';
+
+            const discountLine = document.getElementById('checkout-discount-line');
+            if (totals.discountAmount > 0) {
+                document.getElementById('checkout-discount').textContent = `- ${formatter.format(totals.discountAmount)} ج.م`;
+                discountLine.style.display = 'flex';
+            } else {
+                document.getElementById('checkout-discount').textContent = `0.00 ج.م`;
+                discountLine.style.display = 'none';
+            }
+            
+            const isAddressConfirmed = !!currentAddress.address && currentAddress.address !== 'يُرجى إضافة عنوان أولاً' && currentAddress.address !== '';
+            
+            // Validation Logic
+            const isReady = (currentStep >= 2 && isAddressConfirmed && totals.finalTotal > 0);
+            const finalizeBtn = document.getElementById('finalize-order-btn');
+            if(finalizeBtn) finalizeBtn.disabled = !isReady;
+        }
+
+        function updateAddressSummary(addressData) {
+            document.getElementById('summary-name').textContent = addressData.name || '---';
+            document.getElementById('summary-address').textContent = `${addressData.address || '---'}, ${addressData.city || '---'}, ${addressData.governorate || '---'}`;
+            document.getElementById('summary-phone').textContent = `رقم الهاتف: +${addressData.phone || '---'}`;
+            document.getElementById('summary-note').textContent = addressData.note || 'لا توجد ملاحظات توصيل.';
+            
+            const isAddressConfirmed = !!addressData.address && addressData.address !== 'يُرجى إضافة عنوان أولاً' && addressData.address !== '';
+            document.getElementById('step1-continue-btn').disabled = !isAddressConfirmed;
+
+            currentAddress = addressData; 
+            updateAllTotals(); 
+        }
+
+        function validateStep(step) {
+            if (step === 1) {
+                if (!currentAddress.address || currentAddress.address === 'يُرجى إضافة عنوان أولاً') {
+                      showMessage('يرجى تأكيد العنوان من خلال زر "تغيير العنوان".', 'error', 'coupon-message-checkout');
+                      return;
+                }
+                renderPaymentOptions(); 
+                toggleStep(2); 
+            } else if (step === 2) { 
+                updateAllTotals();
+            }
+        }
+        
+        function toggleStep(stepNumber) {
+            if (stepNumber > currentStep + 1) return;
+            
+            for(let i = 1; i <= 2; i++) {
+                const content = document.getElementById(`content-${i}`);
+                const header = document.querySelector(`#step-${i} .step-header`);
+                const icon = document.getElementById(`icon-${i}`);
+                const stepTitle = document.querySelector(`#step-${i} .step-title-text`);
+                
+                if (content) content.classList.remove('open');
+                if (header) header.classList.remove('active');
+                if (icon) {
+                    icon.classList.remove('fa-chevron-up');
+                    icon.classList.add('fa-chevron-down');
+                }
+                if (stepTitle) {
+                    stepTitle.classList.remove('text-white');
+                    stepTitle.classList.add('text-gray-400');
+                }
+            }
+
+            const activeContent = document.getElementById(`content-${stepNumber}`);
+            if (activeContent) activeContent.classList.add('open');
+            
+            const activeHeader = document.querySelector(`#step-${stepNumber} .step-header`);
+            if (activeHeader) activeHeader.classList.add('active');
+
+            const activeIcon = document.getElementById(`icon-${stepNumber}`);
+            if(activeIcon) {
+                activeIcon.classList.remove('fa-chevron-down');
+                activeIcon.classList.add('fa-chevron-up');
+            }
+
+            const activeTitle = document.querySelector(`#step-${stepNumber} .step-title-text`);
+            if(activeTitle) {
+                activeTitle.classList.remove('text-gray-400');
+                activeTitle.classList.add('text-white');
+            }
+
+            currentStep = stepNumber;
+            if (stepNumber === 2) { 
+                updateAllTotals();
+            }
+        }
+
+        function renderPaymentOptions() {
+            const container = document.getElementById('content-2'); 
+            // Removed the confirm button from here
+            
+            let html = '<div id="payment-options-container" class="space-y-4 radio-box">';
+            let selectedMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'COD';
+
+            Object.keys(PAYMENT_SETTINGS).forEach(method => {
+                const details = PAYMENT_SETTINGS[method];
+                const isChecked = method === selectedMethod;
+                
+                html += `
+                    <div class="radio-box">
+                        <input type="radio" id="pay-${method}" name="payment-method" value="${method}" ${isChecked ? 'checked' : ''} 
+                               onchange="displayPaymentDetails('${method}'); updateAllTotals();">
+                        <label for="pay-${method}" class="flex justify-between items-center">
+                            <div>
+                                <p class="font-bold">${details.title.replace(':', '')}</p>
+                                ${details.fee > 0 ? `<p class="text-sm text-red-400">رسوم إضافية: ${details.fee.toFixed(2)} ج.م</p>` : `<p class="text-sm text-gray-500">لا توجد رسوم إضافية</p>`}
+                            </div>
+                            ${method === 'COD' ? '<i class="fa-solid fa-money-bill-transfer text-2xl text-green-500"></i>' : '<i class="fa-solid fa-credit-card text-2xl text-orange-400"></i>'}
+                        </label>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            container.innerHTML = html + `
+                <div class="p-4 mt-6 bg-zinc-700 border border-orange-500/50 rounded-lg text-sm" id="payment-details-box">
+                    <p class="font-bold mb-1 text-orange-400" id="details-title"></p>
+                    <p class="text-gray-300 font-mono text-xs break-all" id="details-value"></p>
+                </div>
+            `;
+            
+            displayPaymentDetails(selectedMethod);
+        }
+        
+        function displayPaymentDetails(method) {
+            const detailsBox = document.getElementById('payment-details-box');
+            const detailsTitle = document.getElementById('details-title');
+            const detailsValue = document.getElementById('details-value');
+
+            if(PAYMENT_SETTINGS[method]) {
+                const currentSettings = PAYMENT_SETTINGS[method];
+                detailsTitle.textContent = currentSettings.title;
+                detailsValue.textContent = currentSettings.value;
+                detailsBox.classList.remove('hidden'); 
+            }
+        }
+
+        // --- NEW: Toast & Order Completion Logic ---
+
+        function showSuccessToast(seqId, total, isPaymob) {
+            const toast = document.getElementById('success-toast');
+            const content = document.getElementById('success-toast-content');
+            
+            document.getElementById('toast-order-id').textContent = seqId;
+            document.getElementById('toast-order-total').textContent = formatter.format(total) + ' ج.م';
+            
+            if (isPaymob) {
+                document.getElementById('toast-title').textContent = 'تم حفظ الطلب مبدئياً';
+                document.getElementById('toast-message').textContent = 'سيتم توجيهك الآن لإتمام عملية الدفع...';
+            } else {
+                document.getElementById('toast-title').textContent = 'تم استلام طلبك بنجاح!';
+                document.getElementById('toast-message').textContent = 'شكراً لثقتك بنا، سيتم تجهيز طلبك فوراً.';
+            }
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('opacity-0');
+                content.classList.remove('scale-90');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function finishOrderAndRedirect() {
+            currentCart = [];
+            localStorage.removeItem('cart'); // تفريغ عربة التسوق
+            window.location.href = 'index.html'; // العودة للرئيسية
+        }
+
+        async function handleFinalizeOrder() {
+            const finalizeBtn = document.getElementById('finalize-order-btn');
+            if (finalizeBtn.disabled) return;
+            
+            finalizeBtn.disabled = true;
+            finalizeBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin ml-2"></i> جاري التنفيذ...';
+
+            try {
+                // 1. Generate Sequential ID
+                const seqId = await getNextSequentialId('invoiceCounter', 'INV-');
+                
+                const totals = getCartTotals(activeCoupon);
+                const selectedPayment = document.querySelector('input[name="payment-method"]:checked')?.value || 'COD';
+                
+                // 2. Build Order Object (Matches Admin Structure)
+                const finalOrder = {
+                    seqId: seqId,
+                    userId: USER_UID,
+                    customer_uid: USER_UID,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    status: 'Processing',
+                    paymentStatus: selectedPayment === 'COD' ? 'Paid' : 'Unpaid',
+                    paymentMethod: selectedPayment,
+                    customer: {
+                        name: currentAddress.name,
+                        phone: currentAddress.phone,
+                        address: currentAddress.address,
+                        city: currentAddress.city,
+                        governorate: currentAddress.governorate,
+                        note: currentAddress.note
+                    },
+                    items: currentCart.map(item => ({
+                        productId: item.productId,
+                        productName: item.name,
+                        quantity: item.quantity,
+                        unitPrice: item.price
+                    })),
+                    financials: {
+                        subTotal: totals.subTotal,
+                        shippingCost: totals.shippingCost,
+                        fees: totals.paymentFee,
+                        discount: totals.discountAmount,
+                        total: totals.finalTotal,
+                        couponCode: activeCoupon || null
+                    },
+                    total: totals.finalTotal,
+                    subTotal: totals.subTotal
+                };
+                
+                // 3. Save to Firestore
+                if (db && db.collection) {
+                   await db.collection('artifacts').doc('novaegy')
+                           .collection('public').doc('data')
+                           .collection('orders').add(finalOrder);
+                } else {
+                   console.log("Mock DB Save:", finalOrder);
+                }
+                
+                // 4. Show Success Toast
+                if (selectedPayment === 'Paymob') {
+                    showSuccessToast(seqId, totals.finalTotal, true);
+                    // هنا يمكن إضافة توجيه Paymob إذا توفر
+                } else {
+                    showSuccessToast(seqId, totals.finalTotal, false);
+                }
+
+            } catch (error) {
+                console.error("Error saving order:", error);
+                alert("❌ حدث خطأ أثناء حفظ الطلب. يرجى المحاولة مرة أخرى.");
+                finalizeBtn.disabled = false;
+                finalizeBtn.innerHTML = `<i class="fa-solid fa-lock ml-2"></i> تأكيد الطلب والدفع`;
+            }
+        }
+
+        // --- Address Management (Firebase Logic) ---
+        
+        function initializeFirebase() {
+             const firebaseConfig = {
+                apiKey: "AIzaSyCv_v6cultzZRhM3HUAfttyOA2-lDgJnB4",
+                authDomain: "novaegy.firebaseapp.com",
+                projectId: "novaegy",
+                storageBucket: "novaegy.firebasestorage.app",
+                messagingSenderId: "865997991554",
+                appId: "1:865997991554:web:90a4317ff6efbefe448e9b"
+            };
+            
+            if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+            } else if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
+                 db = firebase.firestore();
+            } else {
+                 document.getElementById('loading-message').textContent = "❌ فشل تحميل Firebase SDK.";
+                 USER_UID = 'DEMO_USER';
+                 db = { 
+                     collection: (path) => ({ 
+                          get: async () => ({ docs: MOCK_SAVED_ADDRESSES_DEMO.map(addr => ({ id: addr.id, data: () => addr })) }), 
+                          add: async () => ({ id: 'mock-id' }),
+                          doc: () => ({ set: async () => {}, delete: async () => {} })
+                      }) 
+                 };
+            }
+        }
+        
+        async function checkAuthAndRun() {
+            initializeFirebase();
+            
+            if (typeof firebase !== 'undefined' && firebase.auth) {
+                const auth = firebase.auth();
+                auth.onAuthStateChanged(async (user) => {
+                    if (user) {
+                        USER_UID = user.uid;
+                        document.getElementById('loading-state').classList.add('hidden');
+                        document.getElementById('checkout-main-content').classList.remove('hidden');
+                        await initializeCheckout();
+                    } else {
+                        console.warn("Redirecting to login.");
+                        window.location.href = UNAUTHORIZED_REDIRECT; 
+                    }
+                });
+            } else {
+                 document.getElementById('loading-state').classList.add('hidden');
+                 document.getElementById('checkout-main-content').classList.remove('hidden');
+                 await initializeCheckout();
+            }
+        }
+
+        function getAddressCollectionRef() {
+            if (!USER_UID || !db) return null;
+            return db.collection(`users/${USER_UID}/addresses`); 
+        }
+
+        async function fetchUserAddresses() {
+            try {
+                let snapshot;
+                if (db.collection && USER_UID !== 'DEMO_USER') {
+                    snapshot = await getAddressCollectionRef().get();
+                    userAddresses = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data(),
+                        isSelected: doc.data().isSelected || false
+                    }));
+                } else {
+                    userAddresses = MOCK_SAVED_ADDRESSES_DEMO.map(addr => ({ ...addr }));
+                }
+                
+                let activeAddr = userAddresses.find(addr => addr.isSelected) || userAddresses[0];
+                
+                if (activeAddr) {
+                    currentAddress = activeAddr;
+                } else if (userAddresses.length === 0) {
+                    currentAddress = { id: 'new', name: "", phone: "", governorate: "", city: "", address: "يُرجى إضافة عنوان أولاً", note: "" };
+                } else {
+                      currentAddress = userAddresses[0];
+                }
+                updateAddressSummary(currentAddress);
+                
+            } catch (e) {
+                console.error("Error fetching addresses:", e);
+                userAddresses = [];
+                currentAddress = { id: 'new', name: "", phone: "", governorate: "", city: "", address: "فشل تحميل العناوين.", note: "" };
+                updateAddressSummary(currentAddress);
+            }
+        }
+
+        async function saveUserAddress(addressData) {
+            try {
+                const isNew = !addressData.id || addressData.id === 'new';
+                
+                if (db.collection && userAddresses.length > 0) {
+                      const batch = db.batch();
+                      userAddresses.filter(a => a.isSelected).forEach(addr => {
+                          batch.update(getAddressCollectionRef().doc(addr.id), { isSelected: false });
+                      });
+                      await batch.commit();
+                }
+                
+                let docRef;
+                let idToUse = addressData.id;
+
+                if (db.collection) {
+                    if (isNew) {
+                        docRef = getAddressCollectionRef().doc(); 
+                        idToUse = docRef.id;
+                    } else {
+                        docRef = getAddressCollectionRef().doc(addressData.id);
+                    }
+                }
+                
+                const dataToSave = {
+                    ...addressData,
+                    id: idToUse,
+                    isSelected: true,
+                    createdAt: new Date().toISOString()
+                };
+
+                if (db.collection) await docRef.set(dataToSave, { merge: true }); 
+
+                await fetchUserAddresses(); 
+                return { success: true, message: isNew ? "تم إضافة العنوان بنجاح." : "تم تعديل العنوان بنجاح." };
+
+            } catch (e) {
+                return { success: false, message: "فشل حفظ العنوان: " + e.message };
+            }
+        }
+
+        async function deleteAddress(addressId) {
+             if (addressId === currentAddress.id) {
+                showMessage('❌ لا يمكن حذف العنوان المختار حاليًا.', 'error', 'coupon-message-checkout');
+                return;
+             }
+             if (!confirm('هل أنت متأكد من حذف هذا العنوان بشكل نهائي؟')) return;
+
+             try {
+                 if (db.collection) await getAddressCollectionRef().doc(addressId).delete();
+                 showMessage('✅ تم حذف العنوان بنجاح.', 'success', 'coupon-message-checkout');
+                 await fetchUserAddresses(); 
+                 renderAddressOptions();
+             } catch (e) {
+                 showMessage('❌ فشل حذف العنوان.', 'error', 'coupon-message-checkout');
+             }
+        }
+
+        // --- Address UI Helpers ---
+
+        function showAddressModal() {
+            if (userAddresses.length === 0) renderAddressForm(true); 
+            else showAddressSelection(false); 
+            document.getElementById('address-modal').classList.remove('hidden');
+            document.getElementById('address-modal').classList.add('flex');
+        }
+        
+        function showAddressSelection(refetch = false) {
+             if (refetch) fetchUserAddresses().then(() => renderAddressOptions());
+             else renderAddressOptions();
+        }
+
+        function renderAddressOptions() {
+            const listContainer = document.getElementById('address-list-container');
+            document.getElementById('address-count').textContent = userAddresses.length;
+
+            if (userAddresses.length === 0) {
+                 listContainer.innerHTML = '<p class="text-gray-500 text-center py-5">لا توجد عناوين محفوظة بعد.</p>';
+                 document.querySelector('#address-selection-view > .mt-6').classList.add('hidden');
+                 return;
+            } else {
+                 document.querySelector('#address-selection-view > .mt-6').classList.remove('hidden');
+            }
+            
+            listContainer.innerHTML = userAddresses.map((addr) => {
+                const isChecked = addr.id === currentAddress.id;
+                const isDeletable = !isChecked;
+                return `
+                    <div class="address-item-container">
+                        <input type="radio" id="addr-${addr.id}" name="selected_address" value="${addr.id}" ${isChecked ? 'checked' : ''} onchange="selectAddress('${addr.id}')">
+                        <label for="addr-${addr.id}">
+                            <span class="radio-dot"></span>
+                            <div class="flex-1">
+                                <p class="text-lg font-bold">${addr.name} (${addr.governorate}) ${isChecked ? '<span class="text-xs text-orange-400 font-normal"> (مُختار)</span>' : ''}</p>
+                                <p class="text-gray-400 text-sm">${addr.address}, ${addr.city}</p>
+                                <p class="text-gray-500 text-xs">رقم الهاتف: +${addr.phone}</p>
+                                <div class="mt-2 space-x-4 space-x-reverse text-sm">
+                                    <a href="#" onclick="event.preventDefault(); event.stopPropagation(); renderAddressForm(false, '${addr.id}')" class="text-blue-400 hover:text-orange-400">تعديل</a>
+                                    <span class="text-gray-600">|</span>
+                                    <a href="#" onclick="event.preventDefault(); event.stopPropagation(); deleteAddress('${addr.id}')" 
+                                       class="font-semibold transition ${isDeletable ? 'text-red-400 hover:text-red-500' : 'text-gray-500 cursor-not-allowed'}" 
+                                       title="${isDeletable ? 'حذف العنوان' : 'لا يمكن حذف العنوان المُختار حاليًا.'}">حذف</a>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('address-edit-form').classList.add('hidden');
+            document.getElementById('address-selection-view').classList.remove('hidden');
+            document.getElementById('modal-title-text').textContent = 'حدد عنوان توصيل';
+        }
+
+        function renderAddressForm(isNew, addressId = null) {
+            const idToUse = addressId || (isNew ? 'new' : currentAddress.id);
+            const address = isNew ? { name: "", phone: "", governorate: "", city: "", address: "", note: "" } : userAddresses.find(addr => addr.id === idToUse) || currentAddress;
+            
+            document.getElementById('edit-address-id').value = idToUse;
+            document.getElementById('modal-title-text').textContent = isNew ? 'إضافة عنوان جديد' : 'تعديل العنوان الأساسي';
+            
+            document.getElementById('modal-full-name').value = address.name || '';
+            document.getElementById('modal-phone').value = address.phone || '';
+            document.getElementById('modal-address').value = address.address || '';
+            document.getElementById('modal-note').value = address.note || '';
+
+            const govSelect = document.getElementById('modal-governorate');
+            govSelect.value = address.governorate || '';
+            renderModalCitiesSelect();
+            document.getElementById('modal-city').value = address.city || '';
+
+            document.getElementById('modal-submit-btn').textContent = isNew ? 'إضافة العنوان' : 'حفظ التعديلات';
+            
+            // Reset disabled state if reusing form
+            const inputs = document.querySelectorAll('#address-edit-form input, #address-edit-form select, #address-edit-form textarea');
+            inputs.forEach(input => input.disabled = false);
+
+            document.getElementById('address-selection-view').classList.add('hidden');
+            document.getElementById('address-edit-form').classList.remove('hidden');
+        }
+
+        function hideAddressModal(isSelection = false) {
+             document.getElementById('address-modal').classList.add('hidden');
+             document.getElementById('address-modal').classList.remove('flex');
+             if (isSelection) {
+                 const selectedId = document.querySelector('input[name="selected_address"]:checked')?.value;
+                 if (selectedId && selectedId !== currentAddress.id) {
+                      const newActiveAddress = userAddresses.find(addr => addr.id === selectedId);
+                      if (newActiveAddress) saveUserAddress(newActiveAddress); 
+                 }
+                 toggleStep(currentStep);
+             }
+        }
+
+        function selectAddress(addressId) {
+             const newActiveAddress = userAddresses.find(addr => addr.id === addressId);
+             if (newActiveAddress) updateAddressSummary(newActiveAddress); 
+        }
+
+        document.getElementById('address-edit-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const selectedCity = document.getElementById('modal-city').value;
+            const customCityInput = document.getElementById('modal-other-city-input')?.value.trim() || '';
+            let finalCity = (selectedCity === 'أخرى') ? customCityInput : selectedCity;
+
+            if (selectedCity === 'أخرى' && !customCityInput) {
+                  showMessage('يرجى إدخال اسم الحي.', 'error', 'coupon-message-checkout');
+                  return;
+            }
+
+            const updatedAddress = {
+                id: document.getElementById('edit-address-id').value === 'new' ? null : document.getElementById('edit-address-id').value, 
+                name: document.getElementById('modal-full-name').value,
+                phone: document.getElementById('modal-phone').value,
+                governorate: document.getElementById('modal-governorate').value,
+                city: finalCity,
+                address: document.getElementById('modal-address').value,
+                note: document.getElementById('modal-note').value.trim(),
+            };
+
+            const result = await saveUserAddress(updatedAddress);
+            if (result.success) {
+                showMessage(`✅ ${result.message}`, 'success', 'coupon-message-checkout');
+                showAddressSelection(true); 
+            } else {
+                showMessage(`❌ ${result.message}`, 'error', 'coupon-message-checkout');
+            }
+        });
+
+        function renderModalGovernorateSelect() {
+            const select = document.getElementById('modal-governorate');
+            let optionsHtml = '<option value="">-- اختر المحافظة --</option>';
+            GOVERNORATES.forEach(gov => { optionsHtml += `<option value="${gov}">${gov}</option>`; });
+            select.innerHTML = optionsHtml;
+        }
+
+        function renderModalCitiesSelect() {
+             const govSelect = document.getElementById('modal-governorate');
+             const citySelect = document.getElementById('modal-city'); 
+             const selectedGov = govSelect.value;
+             
+             document.getElementById('modal-other-city-field').classList.add('hidden');
+             document.getElementById('modal-other-city-input').disabled = true;
+             
+             if (selectedGov && GOVERNORATES_AND_CITIES[selectedGov]) {
+                 const cities = GOVERNORATES_AND_CITIES[selectedGov].cities; 
+                 let options = cities.map(city => `<option value="${city}">${city}</option>`).join('');
+                 options += `<option value="أخرى">أخرى (سأكتب الحي بنفسي)</option>`;
+                 citySelect.innerHTML = `<option value="">-- اختر المنطقة --</option>` + options;
+             } else {
+                 citySelect.innerHTML = `<option value="">-- اختر المحافظة أولاً --</option>`;
+             }
+        }
+        
+        function toggleOtherCityInput(citySelectId, otherCityFieldId) {
+            const citySelect = document.getElementById(citySelectId);
+            const otherCityField = document.getElementById(otherCityFieldId);
+            const otherCityInput = document.querySelector(`#${otherCityFieldId} input`);
+            
+            if (citySelect.value === 'أخرى') {
+                otherCityField.classList.remove('hidden');
+                otherCityInput.disabled = false;
+                otherCityInput.required = true;
+                citySelect.required = false; 
+            } else {
+                otherCityField.classList.add('hidden');
+                otherCityInput.disabled = true;
+                citySelect.required = true; 
+            }
+            updateAllTotals();
+        }
+
+        function initializeCheckout() {
+            renderModalGovernorateSelect();
+            fetchUserAddresses().then(() => { renderPaymentOptions(); });
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => { window.checkAuthAndRun(); });
+    </script>
+</body>
+</html>

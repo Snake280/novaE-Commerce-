@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حسابي - Nova.eg</title>
+    <style>
+        .profile-layout {
+            display: flex;
+            max-width: 1200px;
+            margin: 40px auto;
+            gap: 30px;
+        }
+        .sidebar { flex: 1; background-color: #f7f7f7; padding: 20px; border-radius: 8px; }
+        .main-content { flex: 3; padding: 20px; }
+        .sidebar a {
+            display: block;
+            padding: 10px;
+            margin-bottom: 8px;
+            text-decoration: none;
+            color: #333;
+            border-radius: 4px;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #ff6600;
+            color: white;
+        }
+        .profile-info h3 { border-bottom: 2px solid #ff6600; padding-bottom: 10px; margin-bottom: 20px; }
+        .profile-info p { margin-bottom: 10px; }
+        .edit-btn {
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <main class="profile-layout">
+        <aside class="sidebar">
+            <a href="profile.html" class="active">معلوماتي الشخصية</a>
+            <a href="orders.html">تتبع و مراجعة الطلبات</a>
+            <a href="#">عناويني المحفوظة</a>
+            <a href="#">تسجيل الخروج</a>
+        </aside>
+
+        <section class="main-content">
+            <h2>لوحة تحكم الحساب</h2>
+            
+            <div class="profile-info">
+                <h3>معلوماتي الشخصية</h3>
+                <p><strong>الاسم:</strong> أحمد محمد</p>
+                <p><strong>البريد الإلكتروني:</strong> ahmed@example.com</p>
+                <p><strong>الهاتف:</strong> 01012345678</p>
+                <button class="edit-btn">تعديل البيانات</button>
+            </div>
+            
+            <div class="profile-info" style="margin-top: 40px;">
+                <h3>العنوان الرئيسي</h3>
+                <p>شارع الأهرام، مبنى 5، الطابق 3، القاهرة</p>
+                <button class="edit-btn">تعديل العنوان</button>
+            </div>
+            
+        </section>
+    </main>
+    <script>
+        // كود Firebase Functionality:
+        // 1. استخدام Firebase Auth لجلب بيانات المستخدم وعرضها
+        // 2. تحديث البيانات في Firestore عند الضغط على "تعديل البيانات"
+    </script>
+</body>
+</html>

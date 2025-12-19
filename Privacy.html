@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نوڤا - سياسة الخصوصية</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-brand: #FF6600;
+            --text-main: #1B1F23;
+            --bg-main: #f9f9f9;
+            --bg-card: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            direction: rtl;
+            line-height: 1.8;
+        }
+
+        /* --- الهيدر (اللوجو) --- */
+        .header-container {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: var(--bg-main);
+        }
+
+        .logo {
+            position: relative;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary-brand);
+            text-decoration: none;
+            display: inline-block;
+            padding: 5px 25px;
+            background-color: #fff;
+            border: 3px solid #000;
+            box-shadow: 0 0 0 3px #fff;
+            border-radius: 8px;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        .logo-sub {
+            position: absolute;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary-brand);
+            bottom: 2px;
+            left: 5px;
+        }
+
+        /* --- محتوى الصفحة --- */
+        .policy-container {
+            max-width: 800px;
+            margin: 0 auto 50px auto;
+            background-color: var(--bg-card);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-main);
+            font-weight: 800;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .intro-text {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        /* --- عناصر السياسة --- */
+        .policy-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .policy-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .icon-box {
+            background-color: #fff0e6; /* برتقالي فاتح جداً */
+            color: var(--primary-brand);
+            min-width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-left: 20px;
+        }
+
+        .content-box h3 {
+            margin: 0 0 10px 0;
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .content-box p {
+            margin: 0;
+            color: #555;
+            font-size: 1rem;
+        }
+
+        /* --- زر العودة --- */
+        .back-btn-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            background-color: var(--text-main);
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+        .back-btn:hover {
+            background-color: var(--primary-brand);
+        }
+
+        /* استجابة للموبايل */
+        @media (max-width: 600px) {
+            .policy-container { padding: 25px; margin: 0 15px 50px 15px; }
+            .policy-item { flex-direction: column; text-align: center; }
+            .icon-box { margin: 0 auto 15px auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <a href="index.html" class="logo">نــوفـا<span class="logo-sub">مصر</span></a>
+    </div>
+
+    <div class="policy-container">
+        <h1>سياسة الخصوصية</h1>
+        <p class="intro-text">في "نوڤا"، نحن نحترم خصوصيتك ونلتزم بحماية بياناتك الشخصية.</p>
+
+        <div class="policy-item">
+            <div class="icon-box">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div class="content-box">
+                <h3>1. جمع البيانات</h3>
+                <p>نحن نقوم فقط بجمع المعلومات الضرورية (مثل الاسم، العنوان، ورقم الهاتف) التي نحتاجها لإتمام طلبك وتوصيله إليك بنجاح.</p>
+            </div>
+        </div>
+
+        <div class="policy-item">
+            <div class="icon-box">
+                <i class="fa-solid fa-share-nodes"></i>
+            </div>
+            <div class="content-box">
+                <h3>2. مشاركة البيانات</h3>
+                <p>نحن لا نقوم ببيع أو مشاركة بياناتك مع أي أطراف خارجية، باستثناء "شركة الشحن" وذلك لغرض توصيل الطلب فقط.</p>
+            </div>
+        </div>
+
+        <div class="policy-item">
+            <div class="icon-box">
+                <i class="fa-brands fa-whatsapp"></i>
+            </div>
+            <div class="content-box">
+                <h3>3. التواصل</h3>
+                <p>قد نستخدم رقم هاتفك لإرسال تحديثات حول حالة طلبك أو عروض حصرية عبر تطبيق واتساب. يمكنك إلغاء الاشتراك في هذه الخدمة في أي وقت.</p>
+            </div>
+        </div>
+
+        <div class="back-btn-container">
+            <a href="index.html" class="back-btn">العودة للرئيسية</a>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

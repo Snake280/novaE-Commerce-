@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نوفا | حسابي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- الأنماط الأساسية (Dark Theme) --- */
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; font-family: 'Cairo', sans-serif; 
+            background-color: #1B1F23; color: #f4f4f4; 
+            min-height: 100vh; display: flex; flex-direction: column; 
+        }
+        a { text-decoration: none; color: inherit; transition: color 0.2s; }
+        
+        /* السكرول بار */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1F2937; }
+        ::-webkit-scrollbar-thumb { background: #4B5563; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF6600; }
+
+        /* --- الهيدر (نسخة طبق الأصل من الهوم) --- */
+        .header { 
+            display: flex; align-items: center; justify-content: space-between; 
+            background-color: #1B1F23; padding: 15px 25px; 
+            border-bottom: 2px solid #FF6600; 
+            position: sticky; top:0; z-index: 1000; 
+        }
+        .logo { 
+            position: relative; font-size: 2.2rem; font-weight: 900; 
+            color: #FF6600; background-color: #fff; 
+            border: 3px solid #000; border-radius: 8px; 
+            padding: 2px 15px; box-shadow: 0 0 0 2px #fff; line-height:1; 
+        }
+        .logo-sub { position: absolute; font-size: 0.7rem; font-weight: 700; color: #FF6600; bottom:2px; left:4px; }
+        
+        /* شريط البحث */
+        .search-bar { flex:1; margin:0 20px; display:none; max-width: 600px; } 
+        .search-bar input { flex:1; padding:10px; border-radius:4px 0 0 4px; border:none; outline:none; background-color: #2D3748; color: white; }
+        .search-bar .search-btn { padding:10px 20px; background-color:#FF6600; color:#fff; border-radius:0 4px 4px 0; font-weight:bold; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; }
+        
+        /* الأيقونات */
+        .header-icons { display:flex; gap:15px; align-items:center; }
+        .icon-box, .cart-icon-box { 
+            display:flex; flex-direction:column; align-items:center; 
+            padding:5px 10px; color:white; cursor:pointer; min-width:70px; 
+            font-size: 0.9rem; position: relative; user-select: none;
+        }
+        .badge { position:absolute; top:-5px; right:5px; background:#FF6600; color:white; font-size:11px; padding:2px 6px; border-radius:50%; font-weight:bold; }
+        .cart-total { font-size:11px; color:#FF6600; font-weight: 700; margin-top: 2px; }
+        .admin-link-hidden { display: none !important; }
+
+        @media (min-width: 768px) { 
+            .search-bar { display:flex; } 
+            .logo { font-size: 2.8rem; padding: 5px 20px; } 
+        }
+
+        /* --- القائمة المنسدلة (Dropdown) --- */
+        .user-dropdown-btn { 
+            background:none; border:none; color:white; cursor:pointer; 
+            display:flex; flex-direction:column; align-items:center; 
+            padding: 0; min-width: 70px; 
+        }
+        .user-avatar-circle {
+            width: 30px; height: 30px; border-radius: 50%;
+            background-color: #FF6600; color: #1B1F23;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 1rem; margin-bottom: 2px;
+        }
+        .dropdown-menu { 
+            display:none; position:absolute; top: 100%; right: 0; 
+            transform: translateX(20px); 
+            background-color: #2D3748; color: #fff; 
+            min-width: 180px; border-radius: 8px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5); 
+            z-index: 2000; padding: 5px 0; text-align: right; 
+            border: 1px solid #4A5568; 
+            margin-top: 10px;
+        }
+        .dropdown-menu::before { 
+            content:""; position:absolute; top:-6px; right: 20px; 
+            width:12px; height:12px; background:#2D3748; 
+            border-left:1px solid #4A5568; border-top:1px solid #4A5568; 
+            transform: rotate(-45deg); 
+        }
+        .dropdown-menu.show { display:block; }
+        .dropdown-menu a { display:flex; align-items:center; gap: 10px; padding: 12px 15px; text-decoration:none; color:#e2e8f0; font-size:14px; border-bottom:1px solid #4A5568; transition: 0.2s; }
+        .dropdown-menu a:last-child { border-bottom:none; }
+        .dropdown-menu a:hover { background-color:#FF6600; color:white; }
+
+
+        /* --- استايلات لوحة التحكم (Account Page Specific) --- */
+        .sidebar-card { background: #1F2937; border-radius: 16px; padding: 20px; border: 1px solid #374151; height: fit-content; position: sticky; top: 100px; transition: 0.3s; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; color: #9CA3AF; cursor: pointer; transition: all 0.3s; margin-bottom: 5px; font-weight: 600; }
+        .nav-item:hover { background-color: #374151; color: white; transform: translateX(-5px); }
+        .nav-item.active { background: linear-gradient(90deg, #FF6600 0%, #c2410c 100%); color: white; box-shadow: 0 4px 12px rgba(255, 102, 0, 0.3); }
+        
+        .content-card { background: #1F2937; border-radius: 16px; padding: 30px; border: 1px solid #374151; min-height: 600px; }
+        .tab-pane { display: none; animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .tab-pane.show { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* المدخلات والأزرار */
+        .info-label { color: #9CA3AF; font-size: 0.9rem; margin-bottom: 6px; display: block; font-weight: 600; }
+        .input-box { background: #111827; border: 1px solid #374151; color: white; padding: 12px; border-radius: 8px; width: 100%; transition: 0.3s; }
+        .input-box:focus { border-color: #FF6600; outline: none; box-shadow: 0 0 0 2px rgba(255,102,0,0.2); }
+        .input-box:disabled { opacity: 0.6; cursor: not-allowed; background: #0f131a; }
+        
+        .main-btn { background: #FF6600; color: #111827; padding: 12px 30px; border-radius: 10px; font-weight: 800; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+        .main-btn:hover { background: #ea580c; color: white; box-shadow: 0 4px 15px rgba(255, 102, 0, 0.4); transform: translateY(-2px); }
+
+        /* Modal Styles */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); display: none; justify-content: center; align-items: center; z-index: 2000; backdrop-filter: blur(5px); }
+        .modal.open { display: flex; animation: fadeIn 0.3s; }
+        .modal-content { background-color: #1F2937; padding: 30px; border-radius: 16px; width: 90%; max-width: 600px; border: 1px solid #374151; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); max-height: 90vh; overflow-y: auto; }
+
+        /* حالة الطلبات */
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; letter-spacing: 0.5px; }
+        .status-processing { background: #f59e0b15; color: #f59e0b; border: 1px solid #f59e0b40; }
+        .status-shipped { background: #3b82f615; color: #3b82f6; border: 1px solid #3b82f640; }
+        .status-delivered { background: #10b98115; color: #10b981; border: 1px solid #10b98140; }
+        .status-cancelled { background: #ef444415; color: #ef4444; border: 1px solid #ef444440; }
+
+        /* التوست */
+        #toast-container { position: fixed; bottom: 30px; left: 30px; z-index: 3000; }
+        .toast { background: #10B981; color: white; padding: 15px 25px; border-radius: 12px; margin-top: 10px; transform: translateY(100px); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0; font-weight: bold; box-shadow: 0 10px 30px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 10px; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.error { background: #EF4444; }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <header class="header">
+        <a href="index.html" class="logo">نوفا<span class="logo-sub">مصر</span></a>
+        
+        <div class="search-bar">
+            <input type="text" placeholder="ابحث عن منتج..." id="header-search-input"> 
+            <a href="index.html" class="search-btn"><i class="fa-solid fa-search"></i></a>
+        </div>
+        
+        <div class="header-icons">
+            <a href="admin.html" id="admin-link-container" class="icon-box admin-link-hidden text-orange-500">
+                <i class="fa-solid fa-user-shield text-xl"></i><span>الإدارة</span>
+            </a>
+
+            <div id="auth-section" class="icon-box relative">
+                <a href="login.html" class="icon-box auth-icon-box" style="text-decoration:none; color:white; display:flex; flex-direction:column; align-items:center;">
+                    <i class="fa-regular fa-user"></i>
+                    <span>دخول / حساب</span>
+                </a>
+            </div>
+
+            <a href="cart.html" class="cart-icon-box" style="text-decoration:none;">
+                <i class="fa-solid fa-cart-shopping text-xl"></i>
+                <span class="badge" id="cart-count">0</span>
+                <span>السلة</span>
+                <span class="cart-total" id="headerCartTotal">0 ج.م</span> 
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-10 flex-grow min-h-[80vh]">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <aside class="lg:col-span-1">
+                <div class="sidebar-card">
+                    <div class="text-center mb-8 pb-6 border-b border-gray-700">
+                        <div class="w-20 h-20 mx-auto bg-gray-800 rounded-full flex items-center justify-center text-3xl text-orange-500 border-2 border-orange-500 mb-4 shadow-lg shadow-orange-500/10">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <h3 class="font-bold text-xl text-white mb-1" id="nav-name">...</h3>
+                        <p class="text-xs text-gray-500 truncate px-4" id="nav-email">...</p>
+                    </div>
+
+                    <nav class="space-y-1">
+                        <div class="nav-item active" onclick="showTab('dashboard', this)"><i class="fa-solid fa-chart-pie"></i> ملخص الحساب</div>
+                        <div class="nav-item" onclick="showTab('orders', this)"><i class="fa-solid fa-box-open"></i> طلباتي</div>
+                        <div class="nav-item" onclick="showTab('addresses', this)"><i class="fa-solid fa-map-location-dot"></i> عناوينك</div>
+                        <div class="nav-item" onclick="showTab('profile', this)"><i class="fa-solid fa-user-pen"></i> بياناتك</div>
+                        <div class="nav-item" onclick="showTab('returns', this)"><i class="fa-solid fa-rotate-left"></i> المرتجعات</div>
+                        <div class="nav-item" onclick="showTab('security', this)"><i class="fa-solid fa-shield-halved"></i> الحماية والأمان</div>
+                        <div class="border-t border-gray-700 my-3 pt-3"></div>
+                        <div class="nav-item text-red-400 hover:bg-red-500/10 hover:text-red-500" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</div>
+                    </nav>
+                </div>
+            </aside>
+
+            <div class="lg:col-span-3">
+                <div class="content-card relative">
+                    <div id="content-loader" class="absolute inset-0 bg-[#1F2937] z-10 flex items-center justify-center rounded-2xl">
+                        <i class="fa-solid fa-circle-notch fa-spin text-4xl text-orange-500"></i>
+                    </div>
+
+                    <div id="dashboard" class="tab-pane show">
+                        <div class="flex justify-between items-end mb-6 border-b border-gray-700 pb-4">
+                            <div>
+                                <h2 class="text-3xl font-bold text-white">أهلاً، <span class="text-orange-500" id="dash-welcome-name">...</span> 👋</h2>
+                                <p class="text-gray-400 text-sm mt-1">إليك نظرة عامة على نشاط حسابك</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="bg-gray-800/50 p-6 rounded-2xl border border-gray-700">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center text-2xl border border-blue-500/20"><i class="fa-solid fa-bag-shopping"></i></div>
+                                    <div><p class="text-gray-400 text-sm font-medium">إجمالي الطلبات</p><h3 class="text-3xl font-extrabold text-white mt-1" id="dash-orders-count">0</h3></div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-800/50 p-6 rounded-2xl border border-gray-700">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center text-2xl border border-green-500/20"><i class="fa-solid fa-wallet"></i></div>
+                                    <div><p class="text-gray-400 text-sm font-medium">إجمالي المشتريات</p><h3 class="text-3xl font-extrabold text-white mt-1" id="dash-total-spent">0.00 ج.م</h3></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="orders" class="tab-pane">
+                        <h2 class="text-2xl font-bold mb-6 text-white border-b border-gray-700 pb-3 flex items-center gap-2"><i class="fa-solid fa-box-open text-orange-500"></i> سجل الطلبات</h2>
+                        <div id="orders-list" class="space-y-4"></div>
+                    </div>
+
+                    <div id="addresses" class="tab-pane">
+                        <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-3">
+                            <h2 class="text-2xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-map-location-dot text-orange-500"></i> دفتر العناوين</h2>
+                            <button onclick="openAddressModal()" class="text-xs bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-bold transition">
+                                <i class="fa-solid fa-plus"></i> إضافة عنوان جديد
+                            </button>
+                        </div>
+                        <div id="addresses-list" class="grid md:grid-cols-2 gap-4"></div>
+                    </div>
+
+                    <div id="profile" class="tab-pane">
+                        <h2 class="text-2xl font-bold mb-6 text-white border-b border-gray-700 pb-3 flex items-center gap-2"><i class="fa-solid fa-user-pen text-orange-500"></i> تعديل البيانات</h2>
+                        <form id="profile-form" class="space-y-6 max-w-2xl">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div><label class="info-label">الاسم الكامل</label><input type="text" id="profile-name" class="input-box" placeholder="الاسم"></div>
+                                <div><label class="info-label">رقم الهاتف</label><input type="tel" id="profile-phone" class="input-box" placeholder="01xxxxxxxxx"></div>
+                            </div>
+                            <div>
+                                <label class="info-label">البريد الإلكتروني الحالي</label>
+                                <input type="email" id="profile-email" class="input-box text-gray-400" disabled>
+                            </div>
+                            <div class="pt-4 border-t border-gray-700 flex justify-end">
+                                <button type="submit" id="save-profile-btn" class="main-btn"><i class="fa-regular fa-floppy-disk"></i> حفظ التغييرات</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="returns" class="tab-pane">
+                        <h2 class="text-2xl font-bold mb-6 text-white border-b border-gray-700 pb-3 flex items-center gap-2"><i class="fa-solid fa-rotate-left text-orange-500"></i> طلبات الاسترجاع</h2>
+                        <div class="bg-gray-800/60 p-6 rounded-2xl border border-gray-700 mb-10">
+                            <h3 class="font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-orange-500"></i> تقديم طلب جديد</h3>
+                            <form id="return-form" class="space-y-4">
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="info-label">رقم الطلب (Invoice ID)</label><input type="text" id="return-order-id" class="input-box" placeholder="مثال: INV-0023" required></div>
+                                    <div><label class="info-label">المنتج (اختياري)</label><input type="text" id="return-product-name" class="input-box" placeholder="اسم المنتج"></div>
+                                </div>
+                                <div><label class="info-label">سبب الاسترجاع بالتفصيل</label><textarea id="return-reason" class="input-box h-24 resize-none" placeholder="يرجى توضيح سبب الارجاع..." required></textarea></div>
+                                <div class="text-right"><button type="submit" class="bg-gray-700 hover:bg-gray-600 text-white px-6 py-2.5 rounded-lg font-bold transition flex items-center gap-2 mr-auto"><i class="fa-solid fa-paper-plane"></i> ارسال الطلب</button></div>
+                            </form>
+                        </div>
+                        <h3 class="font-bold text-gray-400 mb-4 text-sm uppercase tracking-wide">سجل طلباتك السابقة</h3>
+                        <div id="returns-list" class="space-y-3"></div>
+                    </div>
+
+                    <div id="security" class="tab-pane">
+                        <h2 class="text-2xl font-bold mb-6 text-white border-b border-gray-700 pb-3 flex items-center gap-2"><i class="fa-solid fa-shield-halved text-orange-500"></i> الحماية والأمان</h2>
+                        <div class="mb-10">
+                            <h3 class="text-lg font-bold text-white mb-4 border-l-4 border-orange-500 pl-3">تغيير كلمة المرور</h3>
+                            <form id="password-form" class="space-y-5 max-w-lg">
+                                <div><label class="info-label">كلمة المرور الحالية (للتحقق)</label><input type="password" id="current-pass" class="input-box" placeholder="********" required></div>
+                                <div><label class="info-label">كلمة المرور الجديدة</label><input type="password" id="new-pass" class="input-box" placeholder="********" minlength="6" required></div>
+                                <div><label class="info-label">تأكيد كلمة المرور</label><input type="password" id="confirm-pass" class="input-box" placeholder="********" required></div>
+                                <div class="pt-2"><button type="submit" class="main-btn bg-red-600 hover:bg-red-700 w-full md:w-auto shadow-none"><i class="fa-solid fa-key"></i> تحديث كلمة المرور</button></div>
+                            </form>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white mb-4 border-l-4 border-blue-500 pl-3">تغيير البريد الإلكتروني</h3>
+                            <div class="bg-blue-500/10 border border-blue-500/20 p-4 rounded-xl mb-6">
+                                <p class="text-sm text-blue-400"><i class="fa-solid fa-circle-info ml-2"></i> لأمان حسابك، يجب إدخال كلمة المرور الحالية لتغيير البريد الإلكتروني.</p>
+                            </div>
+                            <form id="email-change-form" class="space-y-5 max-w-lg">
+                                <div><label class="info-label">البريد الإلكتروني الجديد</label><input type="email" id="new-email" class="input-box" placeholder="example@mail.com" required></div>
+                                <div><label class="info-label">كلمة المرور الحالية (للتأكيد)</label><input type="password" id="current-pass-email" class="input-box" placeholder="********" required></div>
+                                <div class="pt-2"><button type="submit" class="main-btn bg-blue-600 hover:bg-blue-700 w-full md:w-auto shadow-none"><i class="fa-solid fa-envelope"></i> تحديث البريد</button></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="address-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                <h3 class="text-xl font-bold text-white">إضافة عنوان جديد</h3>
+                <button onclick="closeAddressModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-times text-xl"></i></button>
+            </div>
+            <form id="add-address-form" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="info-label">الاسم</label><input type="text" id="addr-name" class="input-box" required></div>
+                    <div><label class="info-label">الهاتف</label><input type="tel" id="addr-phone" class="input-box" required></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="info-label">المحافظة</label><select id="addr-gov" class="input-box" required></select></div>
+                    <div><label class="info-label">المدينة</label><input type="text" id="addr-city" class="input-box" required></div>
+                </div>
+                <div><label class="info-label">العنوان بالتفصيل</label><textarea id="addr-details" class="input-box h-20" required></textarea></div>
+                <button type="submit" class="main-btn w-full">حفظ العنوان</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="order-details-modal" class="modal">
+        <div class="modal-content max-w-2xl w-full">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-3">
+                <h3 class="text-xl font-bold text-white">
+                    تفاصيل الطلب <span id="detail-order-id" class="text-orange-500 font-mono"></span>
+                </h3>
+                <button onclick="closeOrderDetailsModal()" class="text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+    
+            <div class="space-y-6 overflow-y-auto max-h-[70vh] pr-2">
+                <div class="flex justify-between items-center bg-gray-800 p-3 rounded-lg">
+                    <div class="text-sm text-gray-400">
+                        <p><i class="fa-regular fa-calendar ml-2"></i> <span id="detail-date"></span></p>
+                        <p class="mt-1"><i class="fa-solid fa-money-bill ml-2"></i> الدفع: <span id="detail-payment-method" class="text-white"></span></p>
+                    </div>
+                    <div id="detail-status-badge"></div>
+                </div>
+    
+                <div>
+                    <h4 class="text-white font-bold mb-3 border-r-4 border-orange-500 pr-3">المنتجات</h4>
+                    <div id="detail-items-list" class="space-y-3"></div>
+                </div>
+    
+                <div class="bg-gray-800/50 p-4 rounded-lg border border-gray-700">
+                    <h4 class="text-white font-bold mb-2 text-sm">عنوان التوصيل</h4>
+                    <p id="detail-address" class="text-gray-300 text-sm leading-relaxed"></p>
+                    <p id="detail-phone" class="text-gray-400 text-xs mt-2 font-mono"></p>
+                </div>
+    
+                <div class="border-t border-gray-700 pt-4">
+                    <div class="flex justify-between mb-2 text-sm text-gray-400"><span>المجموع الفرعي</span><span id="detail-subtotal"></span></div>
+                    <div class="flex justify-between mb-2 text-sm text-gray-400"><span>الشحن</span><span id="detail-shipping" class="text-orange-400"></span></div>
+                    <div class="flex justify-between mb-2 text-sm text-green-400 hidden" id="detail-discount-row"><span>خصم الكوبون</span><span id="detail-discount"></span></div>
+                    <div class="flex justify-between mt-4 pt-4 border-t border-gray-700 text-xl font-bold text-white"><span>الإجمالي الكلي</span><span id="detail-total" class="text-green-500"></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-black text-gray-500 py-6 border-t-2 border-orange-600/50 mt-auto text-center text-sm">
+        <p>&copy; 2025 Nova.eg - جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCv_v6cultzZRhM3HUAfttyOA2-lDgJnB4",
+            authDomain: "novaegy.firebaseapp.com",
+            projectId: "novaegy",
+            storageBucket: "novaegy.firebasestorage.app",
+            messagingSenderId: "865997991554",
+            appId: "1:865997991554:web:90a4317ff6efbefe448e9b"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+        const FIREBASE_CARTS_COLLECTION = db.collection("carts"); 
+
+        let currentUser = null;
+        let currentUserOrders = [];
+        const loader = document.getElementById('content-loader');
+        
+        const GOVERNORATES = ['القاهرة', 'الجيزة', 'الاسكندرية', 'القليوبية', 'المنوفية', 'الشرقية', 'الغربية', 'الدقهلية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'مطروح', 'الوادي الجديد', 'شمال سيناء', 'جنوب سيناء'];
+        
+        const LOCAL_CART_KEY = "nova_local_cart_guest"; 
+        const ADMIN_UID = "Mh8yzPwCrLPeprfQb3VUQswS3Af1"; 
+        let AUTHORIZED_ADMINS_UIDS = [ADMIN_UID]; 
+        
+        // =======================================================
+        // Header, Auth & Cart Logic (Functions used in Header)
+        // =======================================================
+
+        window.fetchAuthorizedAdminsList = async function () {
+            const ADMIN_USERS_REF = db.collection("settings").doc("admin_users");
+            try {
+                const doc = await ADMIN_USERS_REF.get();
+                const data = doc.exists ? doc.data() : {};
+                let uids = data.uids ? data.uids : [ADMIN_UID];
+                if (uids.indexOf(ADMIN_UID) === -1) uids.push(ADMIN_UID);
+                AUTHORIZED_ADMINS_UIDS = uids;
+            } catch (e) {
+                console.warn("Admin check failed.");
+                AUTHORIZED_ADMINS_UIDS = [ADMIN_UID];
+            }
+        };
+
+        function isCurrentUserAdmin(uid) {
+            if (!uid) return false;
+            return AUTHORIZED_ADMINS_UIDS.includes(uid);
+        }
+
+        window.toggleUserDropdown = function (event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById("userDropdown");
+            if (dropdown) dropdown.classList.toggle("show");
+        };
+
+        window.logout = function () {
+            auth.signOut().then(() => window.location.href = 'login.html');
+        };
+
+        function formatMoney(amount) { 
+            return new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 2 }).format(amount) + ' ج.م'; 
+        }
+        
+        window.updateHeaderAuth = function (user) {
+            const authSection = document.getElementById("auth-section");
+            const adminLinkContainer = document.getElementById("admin-link-container");
+
+            if (adminLinkContainer) adminLinkContainer.classList.add("admin-link-hidden");
+            if (!authSection) return;
+
+            if (user) {
+                const displayName = user.displayName || user.email.split("@")[0] || "عميل";
+                
+                authSection.innerHTML = `
+                    <button class="user-dropdown-btn icon-box relative" onclick="toggleUserDropdown(event)">
+                        <div class="user-avatar-circle">${displayName.charAt(0)}</div>
+                        <span style="font-size:0.9rem;">مرحباً، ${displayName.substring(0, 8)}</span>
+                        <i class="fa-solid fa-caret-down" style="font-size:0.8rem; margin-top:2px;"></i>
+                    </button>
+                    <div class="dropdown-menu" id="userDropdown">
+                        <a href="#"><i class="fa-solid fa-user"></i> حسابي</a>
+                        <a href="#"><i class="fa-solid fa-box-open"></i> طلباتي</a>
+                        <a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket" style="color:red"></i> خروج</a>
+                    </div>
+                `;
+                if (isCurrentUserAdmin(user.uid) && adminLinkContainer) {
+                    adminLinkContainer.classList.remove("admin-link-hidden");
+                }
+            } else {
+                authSection.innerHTML = `
+                    <a href="login.html" class="icon-box auth-icon-box" style="text-decoration:none; color:white; display:flex; flex-direction:column; align-items:center;">
+                        <i class="fa-regular fa-user"></i>
+                        <span>دخول / حساب</span>
+                    </a>
+                `;
+            }
+        };
+
+        window.getCartLocation = function () {
+            const user = auth.currentUser;
+            if (user) return { type: "firestore", ref: FIREBASE_CARTS_COLLECTION.doc(user.uid) };
+            return { type: "local", key: LOCAL_CART_KEY };
+        };
+
+        window.loadCart = async function () {
+            const location = window.getCartLocation();
+            let cart = [];
+
+            if (location.type === "local") {
+                const cartJson = localStorage.getItem(location.key);
+                cart = cartJson ? JSON.parse(cartJson) : [];
+            } else {
+                try {
+                    const doc = await location.ref.get();
+                    cart = doc.exists ? doc.data().items : [];
+                } catch (e) { cart = []; }
+            }
+            updateCartUI(cart);
+            return cart;
+        };
+        
+        function updateCartUI(cart) {
+            const cartCountEl = document.getElementById("cart-count");
+            const headerTotalEl = document.getElementById("headerCartTotal");
+
+            const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+            const cartTotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+
+            if (cartCountEl) cartCountEl.textContent = cartCount;
+            if (headerTotalEl) headerTotalEl.textContent = formatMoney(cartTotal);
+        }
+        
+        // --- دوال التحقق والتنقل الأساسية ---
+        
+        function showToast(msg, isError = false) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${isError ? 'error' : ''}`;
+            toast.innerHTML = isError ? `<i class="fa-solid fa-circle-xmark text-xl"></i> ${msg}` : `<i class="fa-solid fa-circle-check text-xl"></i> ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+        }
+
+        function showTab(tabId, navElement) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('show'));
+            document.getElementById(tabId).classList.add('show');
+            if (navElement) {
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                navElement.classList.add('active');
+            }
+        }
+        
+        // =======================================================
+        // الدوال الرئيسية (تم رفعها للأعلى لإصلاح ReferenceError)
+        // =======================================================
+        
+        async function loadUserProfile() {
+            try {
+                const doc = await db.collection('users').doc(currentUser.uid).get();
+                if (doc.exists) {
+                    const data = doc.data();
+                    document.getElementById('nav-name').textContent = data.name || 'عميل نوفا';
+                    document.getElementById('dash-welcome-name').textContent = data.name || 'عميل نوفا';
+                    document.getElementById('profile-name').value = data.name || '';
+                    document.getElementById('profile-phone').value = data.phone || '';
+                } else {
+                    document.getElementById('nav-name').textContent = currentUser.email.split('@')[0];
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadOrders() {
+            const container = document.getElementById('orders-list');
+            container.innerHTML = '<div class="text-center py-10"><i class="fa-solid fa-circle-notch fa-spin text-3xl text-orange-500"></i></div>';
+            try {
+                const snapshot = await db.collection('artifacts').doc('novaegy').collection('public').doc('data').collection('orders')
+                    .where('customer_uid', '==', currentUser.uid).get();
+                
+                currentUserOrders = snapshot.docs.map(d => ({...d.data(), id: d.id}));
+                currentUserOrders.sort((a, b) => (b.createdAt?.toDate() || 0) - (a.createdAt?.toDate() || 0));
+
+                let totalSpent = 0;
+                currentUserOrders.forEach(o => totalSpent += (o.total || 0));
+                document.getElementById('dash-orders-count').textContent = currentUserOrders.length;
+                document.getElementById('dash-total-spent').textContent = formatMoney(totalSpent);
+
+                if (currentUserOrders.length === 0) {
+                    container.innerHTML = `<div class="text-center py-12 bg-gray-800/50 rounded-xl border border-dashed border-gray-700"><div class="w-16 h-16 bg-gray-700/50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-500"><i class="fa-solid fa-box-open text-2xl"></i></div><h3 class="text-white font-bold text-lg">لا توجد طلبات حتى الآن</h3><p class="text-gray-400 text-sm mb-6">لم تقم بأي عملية شراء بعد.</p><a href="index.html" class="bg-orange-500 text-white px-6 py-2 rounded-lg font-bold hover:bg-orange-600 transition">تسوق الآن</a></div>`;
+                    return;
+                }
+
+                container.innerHTML = '';
+                currentUserOrders.forEach(order => {
+                    const date = order.createdAt ? new Date(order.createdAt.toDate()).toLocaleDateString('ar-EG') : '---';
+                    const seqId = order.seqId || order.id.substring(0,8);
+                    let statusClass = 'status-processing', statusText = 'قيد المراجعة';
+                    if (order.status === 'Shipped') { statusClass = 'status-shipped'; statusText = 'تم الشحن'; }
+                    else if (order.status === 'Delivered') { statusClass = 'status-delivered'; statusText = 'تم التوصيل'; }
+                    else if (order.status === 'Cancelled') { statusClass = 'status-cancelled'; statusText = 'ملغي'; }
+
+                    container.innerHTML += `
+                        <div class="bg-gray-800 p-5 rounded-xl border border-gray-700 hover:border-orange-500 transition group">
+                            <div class="flex justify-between items-start mb-4">
+                                <div><h4 class="font-bold text-white text-lg font-mono">#${seqId}</h4><span class="text-xs text-gray-400">${date}</span></div>
+                                <span class="${statusClass} status-badge">${statusText}</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-3 border-t border-gray-700 mb-3">
+                                <span class="text-gray-400 text-sm">الإجمالي</span>
+                                <span class="text-orange-500 font-bold">${formatMoney(order.total)}</span>
+                            </div>
+                            <button onclick="openOrderDetails('${order.id}')" class="w-full bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-eye"></i> عرض التفاصيل والمنتجات
+                            </button>
+                        </div>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadAddresses() {
+            const container = document.getElementById('addresses-list');
+            try {
+                const snapshot = await db.collection(`users/${currentUser.uid}/addresses`).get();
+                container.innerHTML = '';
+                if(snapshot.empty) {
+                    container.innerHTML = `<div class="col-span-2 text-center py-10 bg-gray-800/50 rounded-xl border border-dashed border-gray-700"><div class="w-14 h-14 bg-gray-700/50 rounded-full flex items-center justify-center mx-auto mb-3 text-gray-500"><i class="fa-solid fa-map-location-dot text-xl"></i></div><p class="text-gray-400 font-bold">لا توجد عناوين محفوظة</p></div>`;
+                    return;
+                }
+                snapshot.forEach(doc => {
+                    const addr = doc.data();
+                    container.innerHTML += `<div class="bg-gray-800 p-4 rounded-xl border border-gray-700 relative group"><button onclick="deleteAddress('${doc.id}')" class="absolute top-3 left-3 text-gray-600 hover:text-red-500 opacity-0 group-hover:opacity-100 transition"><i class="fa-solid fa-trash"></i></button><h4 class="font-bold text-white mb-1"><i class="fa-solid fa-location-dot text-orange-500 ml-2"></i> ${addr.name}</h4><p class="text-sm text-gray-300">${addr.governorate} - ${addr.city}</p><p class="text-xs text-gray-500 mt-2 font-mono">${addr.phone}</p></div>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+        
+        async function loadReturns() {
+            const container = document.getElementById('returns-list');
+            try {
+                const snapshot = await db.collection('artifacts').doc('novaegy').collection('public').doc('data').collection('returns').where('uid', '==', currentUser.uid).get();
+                if (snapshot.empty) { container.innerHTML = `<div class="text-center py-8 bg-gray-800/30 rounded-xl border border-dashed border-gray-700"><p class="text-gray-500 text-sm">لا توجد طلبات استرجاع سابقة.</p></div>`; return; }
+                container.innerHTML = '';
+                snapshot.docs.forEach(doc => {
+                    const req = doc.data();
+                    const date = req.date ? new Date(req.date.toDate()).toLocaleDateString('ar-EG') : 'الآن';
+                    container.innerHTML += `<div class="bg-gray-800 p-4 rounded-lg border-r-4 border-orange-500 flex justify-between items-center"><div><p class="text-white font-bold text-sm">طلب #${req.orderId}</p><p class="text-gray-400 text-xs mt-1 truncate max-w-xs">${req.reason}</p></div><div class="text-left"><span class="text-xs text-gray-500 block mb-1">${date}</span><span class="bg-yellow-500/20 text-yellow-500 text-[10px] px-2 py-1 rounded font-bold">قيد المراجعة</span></div></div>`;
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        // --- دوال الـ Modals و الإجراءات ---
+        
+        function openOrderDetails(orderId) {
+            const order = currentUserOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const seqId = order.seqId || order.id.substring(0,8);
+            const date = order.createdAt ? new Date(order.createdAt.toDate()).toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : '---';
+
+            document.getElementById('detail-order-id').textContent = '#' + seqId;
+            document.getElementById('detail-date').textContent = date;
+            document.getElementById('detail-payment-method').textContent = order.paymentMethod || 'COD';
+            
+            let statusBadgeHTML = '';
+            if (order.status === 'Shipped') statusBadgeHTML = '<span class="status-badge status-shipped">تم الشحن</span>';
+            else if (order.status === 'Delivered') statusBadgeHTML = '<span class="status-badge status-delivered">تم التوصيل</span>';
+            else if (order.status === 'Cancelled') statusBadgeHTML = '<span class="status-badge status-cancelled">ملغي</span>';
+            else statusBadgeHTML = '<span class="status-badge status-processing">قيد المراجعة</span>';
+            document.getElementById('detail-status-badge').innerHTML = statusBadgeHTML;
+
+            const itemsContainer = document.getElementById('detail-items-list');
+            itemsContainer.innerHTML = '';
+            if (order.items && Array.isArray(order.items)) {
+                order.items.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    itemsContainer.innerHTML += `
+                        <div class="flex gap-3 bg-gray-700/30 p-2 rounded-lg items-center">
+                            <img src="${item.imageUrl}" alt="${item.name}" class="w-12 h-12 object-cover rounded bg-gray-600">
+                            <div class="flex-grow">
+                                <p class="text-white text-sm font-bold line-clamp-1">${item.name}</p>
+                                <p class="text-gray-400 text-xs">الكمية: ${item.quantity} × ${item.price} ج.م</p>
+                            </div>
+                            <div class="text-white font-bold text-sm">${formatMoney(itemTotal)}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            const address = order.shippingAddress || {};
+            let fullAddress = typeof address === 'object' ? `${address.governorate || ''} - ${address.city || ''} <br> ${address.details || address.address || ''}` : address;
+            if (!fullAddress && order.customer_details) fullAddress = `${order.customer_details.governorate || ''} - ${order.customer_details.city || ''} <br> ${order.customer_details.address || ''}`;
+
+            document.getElementById('detail-address').innerHTML = fullAddress || 'غير محدد';
+            document.getElementById('detail-phone').innerHTML = `<i class="fa-solid fa-phone ml-1"></i> ${order.customerPhone || order.customer_details?.phone || 'غير محدد'}`;
+
+            const subtotal = order.subtotal || (order.total - (order.shippingCost || 0));
+            document.getElementById('detail-subtotal').textContent = formatMoney(subtotal);
+            document.getElementById('detail-shipping').textContent = formatMoney(order.shippingCost || 0);
+            document.getElementById('detail-total').textContent = formatMoney(order.total || 0);
+
+            const discountRow = document.getElementById('detail-discount-row');
+            if (order.discountAmount && order.discountAmount > 0) {
+                discountRow.classList.remove('hidden');
+                document.getElementById('detail-discount').textContent = '-' + formatMoney(order.discountAmount);
+            } else { discountRow.classList.add('hidden'); }
+
+            document.getElementById('order-details-modal').classList.add('open');
+        }
+
+        function closeOrderDetailsModal() { document.getElementById('order-details-modal').classList.remove('open'); }
+        
+        function renderGovernorates() {
+            const select = document.getElementById('addr-gov');
+            select.innerHTML = '<option value="">اختر المحافظة</option>';
+            GOVERNORATES.forEach(gov => select.innerHTML += `<option value="${gov}">${gov}</option>`);
+        }
+        function openAddressModal() { renderGovernorates(); document.getElementById('address-modal').classList.add('open'); }
+        function closeAddressModal() { document.getElementById('address-modal').classList.remove('open'); document.getElementById('add-address-form').reset(); }
+
+        document.getElementById('add-address-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.textContent = 'جاري الحفظ...'; btn.disabled = true;
+            try {
+                await db.collection(`users/${currentUser.uid}/addresses`).add({
+                    name: document.getElementById('addr-name').value,
+                    phone: document.getElementById('addr-phone').value,
+                    governorate: document.getElementById('addr-gov').value,
+                    city: document.getElementById('addr-city').value,
+                    address: document.getElementById('addr-details').value,
+                    createdAt: new Date().toISOString()
+                });
+                showToast('تم إضافة العنوان بنجاح');
+                closeAddressModal();
+                loadAddresses();
+            } catch(e) { showToast('خطأ في الإضافة', true); }
+            finally { btn.textContent = 'حفظ العنوان'; btn.disabled = false; }
+        });
+
+        async function deleteAddress(id) { if(confirm('حذف العنوان؟')) { await db.collection(`users/${currentUser.uid}/addresses`).doc(id).delete(); showToast('تم حذف العنوان'); loadAddresses(); } }
+
+        document.getElementById('return-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalBtnText = '<i class="fa-solid fa-paper-plane"></i> ارسال الطلب';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق...'; btn.disabled = true;
+            
+            const orderIdInput = document.getElementById('return-order-id').value.trim();
+            const reasonInput = document.getElementById('return-reason').value;
+            const productInput = document.getElementById('return-product-name').value;
+
+            try {
+                const ordersRef = db.collection('artifacts').doc('novaegy').collection('public').doc('data').collection('orders');
+                let isVerified = false;
+                const snapshotBySeq = await ordersRef.where('seqId', '==', orderIdInput).where('customer_uid', '==', currentUser.uid).get();
+                if (!snapshotBySeq.empty) isVerified = true;
+                else {
+                    const docSnap = await ordersRef.doc(orderIdInput).get();
+                    if (docSnap.exists && docSnap.data().customer_uid === currentUser.uid) isVerified = true;
+                }
+
+                if (!isVerified) { showToast('ليس لديك طلب مسجل بهذا الرقم (ID) ❌', true); btn.innerHTML = originalBtnText; btn.disabled = false; return; }
+
+                await db.collection('artifacts').doc('novaegy').collection('public').doc('data').collection('returns').add({
+                    uid: currentUser.uid, orderId: orderIdInput, reason: reasonInput, product: productInput, date: firebase.firestore.FieldValue.serverTimestamp(), status: 'Pending'
+                });
+                showToast('تم إرسال طلب الاسترجاع بنجاح ✅');
+                document.getElementById('return-form').reset();
+                loadReturns();
+            } catch(e) { console.error(e); showToast('حدث خطأ', true); }
+            finally { if(btn.disabled) { btn.innerHTML = originalBtnText; btn.disabled = false; } }
+        });
+
+        // --- الأمان ---
+        async function reauthenticate(password) {
+            const user = firebase.auth().currentUser;
+            const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
+            return user.reauthenticateWithCredential(credential);
+        }
+
+        document.getElementById('password-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newPass = document.getElementById('new-pass').value;
+            const confirmPass = document.getElementById('confirm-pass').value;
+            if(newPass !== confirmPass) { showToast('كلمات المرور غير متطابقة', true); return; }
+            const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'جاري التحقق...';
+            try {
+                await reauthenticate(document.getElementById('current-pass').value); 
+                await currentUser.updatePassword(newPass);
+                showToast('تم تحديث كلمة المرور ✅'); document.getElementById('password-form').reset();
+            } catch(e) { showToast('خطأ في كلمة المرور أو العملية', true); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-key"></i> تحديث كلمة المرور'; }
+        });
+
+        document.getElementById('email-change-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'جاري التحديث...';
+            try {
+                await reauthenticate(document.getElementById('current-pass-email').value); 
+                const newEmail = document.getElementById('new-email').value;
+                await currentUser.updateEmail(newEmail);
+                await db.collection('users').doc(currentUser.uid).update({ email: newEmail });
+                showToast('تم تغيير البريد ✅'); document.getElementById('email-change-form').reset();
+            } catch(e) { showToast('فشل تغيير البريد', true); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-envelope"></i> تحديث البريد'; }
+        });
+
+        function handleLogout() { auth.signOut().then(() => window.location.href = 'index.html'); }
+        
+        // --- تهيئة الصفحة عند التحميل ---
+        window.addEventListener("DOMContentLoaded", async () => {
+            await window.fetchAuthorizedAdminsList(); 
+
+            auth.onAuthStateChanged(async (user) => {
+                window.updateHeaderAuth(user); // تحديث الهيدر
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('nav-email').textContent = user.email;
+                    document.getElementById('profile-email').value = user.email;
+                    
+                    // إصلاح مشكلة ReferenceError عبر استدعاء الدوال هنا
+                    await Promise.all([
+                        loadUserProfile(), 
+                        loadOrders(), 
+                        loadAddresses(), 
+                        loadReturns()
+                    ]); 
+                    window.loadCart(); // تحديث السلة بعد تحميل بيانات المستخدم
+                    loader.classList.add('hidden');
+                } else {
+                    window.loadCart();
+                    if (window.location.pathname.includes('profile.html') || window.location.pathname.includes('account.html')) {
+                        window.location.href = 'login.html';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>متجر نوفا | الصفحة الرئيسية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap"
+      rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+      /* --- الأنماط الأساسية (Dark Theme) --- */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Cairo", sans-serif;
+        background-color: #1b1f23;
+        color: #f4f4f4;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+        transition: color 0.2s;
+      }
+
+      /* --- الهيدر --- */
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: #1b1f23;
+        padding: 15px 25px;
+        border-bottom: 2px solid #ff6600;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+      .logo {
+        position: relative;
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: #ff6600;
+        background-color: #fff;
+        border: 3px solid #000;
+        border-radius: 8px;
+        padding: 2px 15px;
+        box-shadow: 0 0 0 2px #fff;
+        line-height: 1;
+      }
+      .logo-sub {
+        position: absolute;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #ff6600;
+        bottom: 2px;
+        left: 4px;
+      }
+
+      /* شريط البحث */
+      .search-bar {
+        flex: 1;
+        margin: 0 20px;
+        display: none;
+        max-width: 600px;
+      }
+      .search-bar input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 4px 0 0 4px;
+        border: none;
+        outline: none;
+        background-color: #2d3748;
+        color: white;
+      }
+      .search-bar button {
+        padding: 10px 20px;
+        background-color: #ff6600;
+        color: #fff;
+        border-radius: 0 4px 4px 0;
+        font-weight: bold;
+      }
+
+      /* الأيقونات */
+      .header-icons {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+      .icon-box,
+      .cart-icon-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 5px 10px;
+        color: white;
+        cursor: pointer;
+        min-width: 70px;
+        font-size: 0.9rem;
+        position: relative;
+        user-select: none;
+      }
+      .badge {
+        position: absolute;
+        top: -5px;
+        right: 5px;
+        background: #ff6600;
+        color: white;
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 50%;
+        font-weight: bold;
+      }
+      .cart-total {
+        font-size: 11px;
+        color: #ff6600;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .admin-link-hidden {
+        display: none !important;
+      }
+
+      @media (min-width: 768px) {
+        .search-bar {
+          display: flex;
+        }
+        .logo {
+          font-size: 2.8rem;
+          padding: 5px 20px;
+        }
+      }
+
+      /* --- القائمة المنسدلة (Dropdown) --- */
+      .user-dropdown-btn {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0;
+        min-width: 70px;
+      }
+      .user-avatar-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #ff6600;
+        color: #1b1f23;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 1rem;
+        margin-bottom: 2px;
+      }
+      .dropdown-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0;
+        transform: translateX(20px);
+        background-color: #2d3748;
+        color: #fff;
+        min-width: 180px;
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        z-index: 2000;
+        padding: 5px 0;
+        text-align: right;
+        border: 1px solid #4a5568;
+        margin-top: 10px;
+      }
+      .dropdown-menu::before {
+        content: "";
+        position: absolute;
+        top: -6px;
+        right: 20px;
+        width: 12px;
+        height: 12px;
+        background: #2d3748;
+        border-left: 1px solid #4a5568;
+        border-top: 1px solid #4a5568;
+        transform: rotate(-45deg);
+      }
+      .dropdown-menu.show {
+        display: block;
+      }
+      .dropdown-menu a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 15px;
+        text-decoration: none;
+        color: #e2e8f0;
+        font-size: 14px;
+        border-bottom: 1px solid #4a5568;
+        transition: 0.2s;
+      }
+      .dropdown-menu a:last-child {
+        border-bottom: none;
+      }
+      .dropdown-menu a:hover {
+        background-color: #ff6600;
+        color: white;
+      }
+
+      /* --- تعديلات أبعاد صور المنتجات (لتكون كبيرة وواضحة) --- */
+      .product-card-image-wrapper {
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+        background-color: #000;
+        height: 380px; /* الارتفاع الجديد على الجوال */
+      }
+      @media (min-width: 768px) {
+        .product-card-image-wrapper {
+          height: 480px; /* الارتفاع الجديد على سطح المكتب */
+        }
+      }
+
+      .product-card-image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+      }
+      .product-card:hover .product-card-image-wrapper img {
+        transform: scale(1.1);
+      }
+
+      /* --- تصميم كروت المنتجات --- */
+      .product-card {
+        background-color: #24292f;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        transition: all 0.3s ease;
+        overflow: hidden;
+        border: 1px solid #ff660030;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .product-card:hover {
+        transform: translateY(-5px);
+        border-color: #ff6600;
+        box-shadow: 0 15px 30px rgba(255, 102, 0, 0.2);
+      }
+
+      .product-info-container {
+        padding: 1.2rem;
+        flex-grow: 1;
+      }
+      .product-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #fff;
+      }
+      .price-discount {
+        color: #10b981;
+        font-size: 1.5rem;
+        font-weight: 900;
+      }
+              .price-regular {
+        color: #ff6600;
+        font-size: 1.5rem;
+        font-weight: 900;
+      }
+      .price-old {
+        color: #6b7280;
+        text-decoration: line-through;
+        font-size: 0.9rem;
+      }
+      .discount-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background-color: #e11d48;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 1rem;
+        z-index: 10;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      }
+
+      /* --- التوست (Toast) --- */
+              #toast-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 10001;
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 10px;
+      }
+              .toast {
+        padding: 15px 25px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+        background-color: #10b981;
+        transform: translateX(100%);
+        transition: 0.3s;
+        opacity: 0;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+              .toast.show {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast-container"></div>
+
+    <header class="header">
+      <a href="index.html" class="logo"
+        >نوفا<span class="logo-sub">مصر</span></a
+      >
+
+      <div class="search-bar">
+        <input
+          type="text"
+          placeholder="ابحث عن منتج..."
+          id="header-search-input"
+          oninput="handleSearch(this.value)" />
+        <button onclick="filterAndSortProducts()">
+          <i class="fa-solid fa-search"></i>
+        </button>
+      </div>
+
+      <div class="header-icons">
+        <a
+          href="admin.html"
+          id="admin-link-container"
+          class="icon-box admin-link-hidden text-orange-500">
+          <i class="fa-solid fa-user-shield text-xl"></i><span>الإدارة</span>
+        </a>
+
+        <div id="auth-section" class="icon-box relative">
+          <a
+            href="login.html"
+            style="text-decoration: none; color: white; text-align: center">
+            <i class="fa-regular fa-user"></i><br /><span>حسابي</span>
+          </a>
+        </div>
+
+        <div class="cart-icon-box" onclick="handleCartIconClick()">
+          <i class="fa-solid fa-cart-shopping text-xl"></i>
+          <span class="badge" id="cart-count">0</span>
+          <span>السلة</span>
+          <span class="cart-total" id="headerCartTotal">0 ج.م</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow w-full">
+      <div
+        class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-10 p-5 bg-zinc-800 rounded-xl border border-zinc-700">
+        <h1
+          class="text-2xl sm:text-4xl font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-fire text-orange-500"></i> أحدث العروض
+        </h1>
+        <div class="flex items-center gap-3">
+          <label class="text-gray-300 font-bold">ترتيب:</label>
+          <select
+            id="sort-by"
+            onchange="handleSort(this.value)"
+            class="bg-zinc-700 text-white p-2 rounded-lg outline-none border border-zinc-600 focus:border-orange-500">
+            <option value="newest">الأحدث</option>
+            <option value="price_asc">السعر: الأقل</option>
+            <option value="price_desc">السعر: الأعلى</option>
+          </select>
+        </div>
+      </div>
+
+      <div
+        id="products-container"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+        <p class="text-gray-500 text-center col-span-full py-20 text-xl">
+          جاري تحميل المنتجات...
+        </p>
+      </div>
+
+      <div id="loading-spinner" class="text-center mt-20 hidden">
+        <i class="fa-solid fa-spinner fa-spin text-5xl text-orange-500"></i>
+      </div>
+
+      <div id="no-products" class="text-center mt-20 hidden">
+        <h2 class="text-4xl text-zinc-600 font-bold">لا توجد منتجات حالياً</h2>
+      </div>
+    </main>
+
+    <footer
+      class="bg-black text-white pt-12 pb-8 border-t-4 border-orange-500 mt-auto">
+      <div class="container mx-auto px-4">
+        <div
+          class="bg-zinc-900 rounded-2xl p-8 mb-12 flex flex-col md:flex-row items-center justify-between shadow-lg relative overflow-hidden group">
+          <div class="absolute top-0 right-0 w-2 h-full bg-orange-500"></div>
+          <div class="mb-6 md:mb-0 z-10">
+            <h3 class="text-2xl font-bold mb-2 text-orange-500">
+              ابقَ على تواصل
+            </h3>
+            <p class="text-gray-400 text-sm">
+              اشترك في نشرتنا ليصلك أحدث المنتجات والعروض الحصرية.
+            </p>
+          </div>
+          <div class="flex flex-col md:flex-row w-full md:w-auto gap-2 z-10">
+            <input
+              type="email"
+              placeholder="أدخل بريدك الإلكتروني"
+              class="bg-zinc-800 text-white px-4 py-3 rounded-lg outline-none focus:ring-2 focus:ring-orange-500 w-full md:w-80 border border-zinc-700 transition-all" />
+            <button
+              class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-6 rounded-lg transition-colors shadow-md shadow-orange-500/20">
+              اشترك
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-right">
+          <div>
+            <h2 class="text-3xl font-bold text-orange-500 mb-4">
+              nova<span class="text-white text-lg">.eg</span>
+            </h2>
+            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+              وجهتك الأولى للموضة العصرية. نقدم لك أفضل التصاميم بخامات عالية
+              الجودة وتجربة تسوق فريدة.
+            </p>
+            <div class="flex justify-center md:justify-start gap-4">
+              <a
+                href="https://www.facebook.com"
+                target="_blank"
+                class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center hover:bg-[#1877F2] hover:text-white transition-all duration-300">
+                <i class="fab fa-facebook-f text-lg"></i>
+              </a>
+              <a
+                href="https://www.instagram.com"
+                target="_blank"
+                class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center hover:bg-[#E1306C] hover:text-white transition-all duration-300">
+                <i class="fab fa-instagram text-lg"></i>
+              </a>
+              <a
+                href="https://www.tiktok.com"
+                target="_blank"
+                class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center hover:bg-black hover:text-[#00f2ea] border border-transparent hover:border-[#ff0050] transition-all duration-300">
+                <i class="fab fa-tiktok text-lg"></i>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <h4
+              class="text-xl font-bold mb-6 text-white border-b-2 border-zinc-800 pb-2 inline-block md:block">
+              روابط هامة
+            </h4>
+            <ul class="space-y-3 mb-8">
+              <li>
+                <a
+                  href="Privacy.html"
+                  class="text-gray-400 hover:text-orange-500 transition-colors flex items-center justify-center md:justify-start gap-2"
+                  ><span class="text-orange-500">•</span> سياسة الخصوصية</a
+                >
+              </li>
+              <li>
+                <a
+                  href="Refund.html"
+                  class="text-gray-400 hover:text-orange-500 transition-colors flex items-center justify-center md:justify-start gap-2"
+                  ><span class="text-orange-500">•</span> سياسة الاسترجاع</a
+                >
+              </li>
+              <li>
+                <a
+                  href="Shipping.html"
+                  class="text-gray-400 hover:text-orange-500 transition-colors flex items-center justify-center md:justify-start gap-2"
+                  ><span class="text-orange-500">•</span> سياسة الشحن</a
+                >
+              </li>
+              <li>
+                <a
+                  href="terms.html"
+                  class="text-gray-400 hover:text-orange-500 transition-colors flex items-center justify-center md:justify-start gap-2"
+                  ><span class="text-orange-500">•</span> الشروط والأحكام</a
+                >
+              </li>
+            </ul>
+
+            <h4
+              class="text-xl font-bold mb-4 text-white border-b-2 border-zinc-800 pb-2 inline-block md:block">
+              وسائل الدفع
+            </h4>
+            <div class="flex justify-center md:justify-start gap-4 mt-4">
+              <div
+                class="flex flex-col items-center text-gray-400 hover:text-orange-500 transition-colors cursor-default">
+                <i class="fas fa-truck-ramp-box text-3xl mb-1"></i>
+                <p class="text-xs">COD</p>
+              </div>
+              <i
+                class="fab fa-cc-visa text-4xl text-gray-400 hover:text-orange-500 transition-colors"></i>
+              <i
+                class="fab fa-cc-mastercard text-4xl text-gray-400 hover:text-orange-500 transition-colors"></i>
+            </div>
+          </div>
+
+          <div>
+            <h4
+              class="text-xl font-bold mb-6 text-white border-b-2 border-zinc-800 pb-2 inline-block md:block">
+              خدمة العملاء
+            </h4>
+            <ul class="space-y-4">
+              <li>
+                <a
+                  href="https://wa.me/201031299969"
+                  target="_blank"
+                  class="flex items-center justify-center md:justify-start gap-3 text-gray-400 hover:text-green-500 transition-colors group">
+                  <span
+                    class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-green-500 group-hover:bg-green-500 group-hover:text-white transition-all">
+                    <i class="fab fa-whatsapp text-lg"></i>
+                  </span>
+                  <span dir="ltr" class="font-semibold">01031299969</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="mailto:novacloheg@gmail.com"
+                  class="flex items-center justify-center md:justify-start gap-3 text-gray-400 hover:text-red-500 transition-colors group">
+                  <span
+                    class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-red-500 group-hover:bg-red-500 group-hover:text-white transition-all">
+                    <i class="fas fa-envelope text-sm"></i>
+                  </span>
+                  <span>novacloheg@gmail.com</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div
+          class="border-t border-zinc-800 mt-12 pt-6 text-center text-gray-500 text-sm">
+          <p>&copy; 2025 Nova.eg - جميع الحقوق محفوظة.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+    <script src="store.js"></script>
+  </body>
+</html>

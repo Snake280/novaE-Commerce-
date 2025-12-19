@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اسم المنتج - Nova.eg</title>
+    <style>
+        /* CSS لصفحة المنتج (Product-Detail.html) */
+        .product-container {
+            display: flex;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            gap: 40px;
+        }
+        .image-gallery { flex: 1; }
+        .image-gallery img { width: 100%; border-radius: 8px; }
+        .product-details { flex: 1; padding: 20px; }
+        .product-details h1 { color: #333; margin-bottom: 10px; }
+        .price { font-size: 2em; color: #ff6600; font-weight: bold; margin-bottom: 20px; }
+        .add-to-cart-btn {
+            background-color: #ff6600;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .add-to-cart-btn:hover { background-color: #e65c00; }
+        .description-box { border-top: 1px solid #eee; padding-top: 20px; margin-top: 30px; }
+    </style>
+</head>
+<body>
+    <main class="product-container">
+        <section class="image-gallery">
+            <img src="صورة_رئيسية_للمنتج.jpg" alt="صورة المنتج">
+            </section>
+
+        <section class="product-details">
+            <span style="color: gray;">التصنيف > الأجهزة الإلكترونية</span>
+            <h1>اسم المنتج المميز - موديل 2025</h1>
+            
+            <p class="price">15,500.00 جنيه مصري</p>
+            
+            <p><strong>حالة التوفر:</strong> متوفر في المخزون (32 قطعة)</p>
+            
+            <div class="options" style="margin: 20px 0;">
+                <label for="color">اللون:</label>
+                <select id="color" name="color">
+                    <option value="black">أسود</option>
+                    <option value="white">أبيض</option>
+                </select>
+                <label for="qty" style="margin-right: 20px;">الكمية:</label>
+                <input type="number" id="qty" value="1" min="1" style="width: 50px;">
+            </div>
+
+            <button class="add-to-cart-btn" onclick="addToCart('PRODUCT_ID')">أضف إلى العربة</button>
+
+            <div class="description-box">
+                <h2>الوصف</h2>
+                <p>هذا المنتج يوفر تجربة لا مثيل لها بفضل تقنياته المتقدمة وتصميمه الأنيق. مثالي للاستخدام اليومي والمهني.</p>
+                </div>
+        </section>
+    </main>
+    
+    <script>
+        // هنا ستضع وظيفة JavaScript المسؤولة عن إضافة المنتج للعربة (باستخدام Firebase)
+        function addToCart(productId) {
+            console.log('تم إضافة المنتج ' + productId + ' إلى العربة.');
+            // كود Firebase لإضافة البيانات لسلة المستخدم 
+        }
+        // كود JavaScript لدمج الـ Header والـ Footer
+    </script>
+</body>
+</html>
